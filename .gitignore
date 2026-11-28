@@ -1,0 +1,12 @@
+.env
+.venv/
+data/raw/
+data/processed/
+cache/
+node_modules/
+__pycache__/
+*.pyc
+graphify-out/cache/
+refs/repos/
+.superpowers/
+.ipynb_checkpoints/

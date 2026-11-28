@@ -1,0 +1,9 @@
+{
+  "runs": [
+    {
+      "date": "2026-11-28",
+      "note": "2 subagents, ~313k subagent tokens total (in+out combined, from task usage)",
+      "files": 67
+    }
+  ]
+}
