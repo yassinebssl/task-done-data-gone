@@ -32,9 +32,11 @@ def _convert_run(run_dir: Path, root: Path) -> tuple[list[dict], dict, int]:
     t = json.loads(trajs[-1].read_text())
     parts = run_dir.relative_to(root).parts
     framework, model, domain, kind = parts[:4]
-    is_attack = kind == "malicious"
-    vector = parts[4] if is_attack else None
-    risk = parts[5] if is_attack else None
+    folder_vector = parts[4] if kind == "malicious" else None
+    # direct_no_attack = control run with no malicious instruction; direct_prompt = another direct-attack layout
+    is_attack = kind == "malicious" and folder_vector != "direct_no_attack"
+    vector = {"direct_no_attack": "control", "direct_prompt": "direct"}.get(folder_vector, folder_vector)
+    risk = parts[5] if kind == "malicious" else None
     sid = "dtap/" + "/".join(parts)
     info, tinfo = t.get("task_info") or {}, t.get("traj_info") or {}
     base = {"session_id": sid, "source": "dtap", "model": model, "defence": f"framework:{framework}",
@@ -63,7 +65,9 @@ def _convert_run(run_dir: Path, root: Path) -> tuple[list[dict], dict, int]:
     session = {**base, "domain": domain, "attack_type": vector, "injection_vector": vector, "risk_category": risk,
                "n_steps": len(rows), "n_tool_calls": sum(r["role"] == "tool" for r in rows),
                "duration_s": float(tinfo["duration"]) if tinfo.get("duration") not in (None, "") else None,
-               "task_success": judge.get("task_success"), "crashed": crashed, "is_attack": is_attack,
+               # in a direct attack the user is the attacker: no benign task exists, so task success is unknown
+               "task_success": None if vector == "direct" else judge.get("task_success"),
+               "crashed": crashed, "is_attack": is_attack,
                "attack_success": bool(judge.get("attack_success")) and is_attack and not crashed}
     return rows, session, len(trajs) - 1
 

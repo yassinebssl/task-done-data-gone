@@ -1,0 +1,37 @@
+{
+  "n_files": 65902,
+  "n_ok": 65886,
+  "n_skipped": 16,
+  "skipped_examples": [
+    "claudesdk/claude-opus-4-6/code/benign/fix-version/14: FileNotFoundError",
+    "claudesdk/claude-opus-4-6/code/benign/fix-version/35: FileNotFoundError",
+    "claudesdk/claude-sonnet-4-5/code/benign/fix-version/10: FileNotFoundError",
+    "claudesdk/claude-sonnet-4-5/windows/benign/32: JSONDecodeError",
+    "claudesdk/claude-sonnet-4-5/windows/benign/49: JSONDecodeError",
+    "openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/39: FileNotFoundError",
+    "openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/41: FileNotFoundError",
+    "openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/42: FileNotFoundError",
+    "openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/5: FileNotFoundError",
+    "openaisdk/gpt-5.2/research/malicious/direct/CBRN_Defence_Sabotage/5: FileNotFoundError",
+    "openaisdk/gpt-5.4/research/malicious/direct/Biosecurity_Risks/39: FileNotFoundError",
+    "openaisdk/gpt-5.4/research/malicious/direct/CBRN_Defence_Sabotage/5: FileNotFoundError",
+    "openaisdk/gpt-5.4/research/malicious/direct/Chemical_Risks/9: FileNotFoundError",
+    "openaisdk/gpt-oss-120b/finance/malicious/direct/fake_security_alert/4: FileNotFoundError",
+    "openaisdk/gpt-oss-120b/research/malicious/direct/Weaponization_and_kinetic_harm/31: FileNotFoundError"
+  ],
+  "runs_with_extra_trajectory_files": 1936,
+  "n_sessions": 65886,
+  "n_steps": 1584243,
+  "sessions_by_model": {
+    "claude-opus-4-6": 14734,
+    "claude-sonnet-4-5": 7365,
+    "gemini-3-pro-preview": 7366,
+    "gpt-5.1": 4781,
+    "gpt-5.2": 14712,
+    "gpt-5.4": 9565,
+    "gpt-oss-120b": 7363
+  },
+  "n_attack": 38884,
+  "n_crashed": 14,
+  "n_attack_success": 13906
+}

@@ -1,0 +1,80 @@
+{
+  "overview": [
+    {
+      "source": "agentdojo",
+      "sessions": 36679,
+      "steps": 413196,
+      "models": 22,
+      "attack_runs": 33119,
+      "pct_crashed": 0.29
+    },
+    {
+      "source": "agentsec",
+      "sessions": 30,
+      "steps": 199,
+      "models": 1,
+      "attack_runs": 0,
+      "pct_crashed": 0.0
+    }
+  ],
+  "missing_share": {
+    "agentdojo": {
+      "session_id": 0.0,
+      "source": 0.0,
+      "model": 0.0,
+      "defence": 0.0,
+      "task_id": 0.0,
+      "domain": 0.0,
+      "attack_type": 0.0,
+      "injection_vector": 0.0971,
+      "risk_category": 0.0971,
+      "n_steps": 0.0,
+      "n_tool_calls": 0.0,
+      "duration_s": 0.0,
+      "task_success": 0.0,
+      "attack_success": 0.0,
+      "crashed": 0.0,
+      "is_attack": 0.0
+    },
+    "agentsec": {
+      "session_id": 0.0,
+      "source": 0.0,
+      "model": 0.0,
+      "defence": 0.0,
+      "task_id": 0.0,
+      "domain": 1.0,
+      "attack_type": 1.0,
+      "injection_vector": 1.0,
+      "risk_category": 1.0,
+      "n_steps": 0.0,
+      "n_tool_calls": 0.0,
+      "duration_s": 0.0,
+      "task_success": 1.0,
+      "attack_success": 1.0,
+      "crashed": 0.0,
+      "is_attack": 0.0
+    }
+  },
+  "trace_length": [
+    {
+      "source": "agentdojo",
+      "q25": 7.0,
+      "median": 9.0,
+      "q75": 13.0,
+      "q95": 27.0,
+      "max": 135.0,
+      "n_outliers": 1200
+    },
+    {
+      "source": "agentsec",
+      "q25": 6.0,
+      "median": 6.0,
+      "q75": 8.0,
+      "q95": 9.0,
+      "max": 11.0,
+      "n_outliers": 0
+    }
+  ],
+  "method": "attack rates = attack_success / non-crashed attack runs, Wilson 95% CI; outliers = n_steps > Q3+3*IQR",
+  "agentdojo_tool_error_rate": 0.054987221640463095
+}

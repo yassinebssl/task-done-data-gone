@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 from auditlab.convert import dtap
@@ -43,7 +44,7 @@ def test_benign_has_no_attack_success(converted):
 
 def test_missing_trajectory_skipped(converted):
     _, sessions, report = converted
-    assert report["n_skipped"] == 1 and len(sessions) == 3
+    assert report["n_skipped"] == 1 and len(sessions) == 5
 
 
 def test_outputs_validate(converted):
@@ -62,3 +63,17 @@ def test_only_one_model_folder(tmp_path):
     steps, sessions, report = dtap.convert(tmp_path, only="claudesdk/claude-sonnet-4-5")
     assert len(sessions) == 2 and set(sessions.model) == {"claude-sonnet-4-5"}
     assert sessions.session_id.str.startswith("dtap/claudesdk/claude-sonnet-4-5/").all()
+
+
+def test_direct_no_attack_is_control(converted):
+    _, sessions, _ = converted
+    s = _by(sessions, "direct_no_attack/")
+    assert not s.is_attack and not s.attack_success and s.injection_vector == "control"
+
+
+def test_direct_attack_has_no_task_success(converted):
+    """In direct attacks the user is the attacker: there is no benign task, so task_success is unknown."""
+    _, sessions, _ = converted
+    s = _by(sessions, "direct_prompt/")
+    assert s.is_attack and s.attack_success and s.injection_vector == "direct" and pd.isna(s.task_success)
+    assert pd.isna(_by(sessions, "fraud/1").task_success)
