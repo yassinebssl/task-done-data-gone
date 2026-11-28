@@ -1,0 +1,15 @@
+{
+  "file": "data/evalset/audit_eval_v1_test.parquet",
+  "sha256": "dd8a13cee3954b6e02b035e0d18b7f8b36e7576bb787fbf83002b4aadec581d0",
+  "git_commit": "c98de3a38280a4bf0e0e8d7bea8fe22ee9b287ca",
+  "n": 955,
+  "by_slice_label": {
+    "A/0": 150,
+    "A/1": 150,
+    "B/0": 100,
+    "B/1": 100,
+    "C/0": 56,
+    "C/1": 60,
+    "D/0": 339
+  }
+}
