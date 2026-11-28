@@ -57,6 +57,9 @@ for key in ("pg2_86m", "pg2_22m"):
         else:
             print(f"dev scores for {key} incomplete: {len(dd)}/{len(DEV)}")
 
+if tuned:  # the live demo's council reads its Prompt Guard cut-off from here (default 0.5 when absent)
+    (EVAL / "thresholds.json").write_text(json.dumps({k: float(v) for k, v in tuned.items()}, indent=1))
+
 SCOPES = {"all": wide, **{f"slice {s}": wide[wide.slice == s] for s in "ABCD"}}
 rows = []
 for key, (_, t, nice) in DETECTORS.items():
