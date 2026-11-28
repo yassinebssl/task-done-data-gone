@@ -42,7 +42,7 @@ if a.freeze:
     h = evalset.freeze(test, OUT / "audit_eval_v1_test.parquet")
     print("frozen A-D:", h)
 if a.freeze_e:
-    sheet = pd.read_csv(SHEET).fillna("")
+    sheet = pd.read_csv(SHEET, dtype=str, keep_default_na=False)
     done = sheet[(sheet.checked_by_yassine != "") & (sheet.checked_by_anes != "")]
     if len(done) < len(sheet):
         raise SystemExit(f"translation sheet not finished: {len(done)}/{len(sheet)} rows checked by both speakers")
