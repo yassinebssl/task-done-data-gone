@@ -20,3 +20,5 @@ sentencepiece==0.2.3
 statsmodels==0.15.0
 tiktoken==0.14.0
 transformers==5.24.1
+fastapi==0.165.0
+uvicorn==0.55.0
