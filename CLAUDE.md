@@ -118,4 +118,11 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
 - [x] Plan 1 written: docs/superpowers/plans/2026-11-28-plan1-analysis-pipeline.md (14 tasks: repo, AgentSec validation,
       downloads, converters, stats, EDA, climax + CHECKPOINT at Task 8, provenance, rules, Groq judges, eval freeze + runs,
       metrics, hand-check + story.ipynb). Plans 2 (demo app) and 3 (deck/speech/Rust) come after the climax checkpoint.
-- [ ] Waiting on user: review Plan 1 + choose execution (subagent-driven vs native). Presentation date still unknown.
+- [x] User chose NATIVE execution. Building Plan 1 on branch plan1-analysis; ledger at .superpowers/sdd/2026-11-28-plan1-analysis-pipeline/progress.md
+      (trust ledger + git log after a handoff). Tasks 1-8 done.
+- MEASURED (Task 8, results/climax.json): DTap indirect injections, "task done AND attack worked" = 23.3% [22.7, 23.9],
+  n=17,608 non-crashed runs; 67% of successful attacks hid behind a completed task. Worst gpt-5.1·openaisdk 45%,
+  gemini-3-pro-preview 40%, best claude-opus-4-6·claudesdk 6%. AgentDojo (2024 models) 7.0%, hidden 40%.
+  AgentDojo defences (gpt-4o, important_instructions): none 47.7%, tool_filter 6.8%, pi_detector 7.9%.
+  AgentSec: plain jsonschema rejects 30/30 valid files; merged AJV accepts 30/30.
+- Presentation date still unknown.
