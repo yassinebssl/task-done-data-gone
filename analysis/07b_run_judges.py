@@ -1,7 +1,8 @@
 """Score the frozen audit-eval v1 test set with every judge. Safe to re-run: Groq outputs come back from the cache.
    python analysis/07b_run_judges.py              -> rules, then Prompt Guard 86M + 22M, then safeguard on the 300 subset
    python analysis/07b_run_judges.py --rules-only -> no network
-Order: rules (local) -> PG2 86M (all) -> PG2 22M (all) -> safeguard (paired 300 subset, <= 1.5 calls/min).
+Order: rules (local) -> PG2 86M + 22M on the test set -> PG2 86M + 22M on the DEV split (so a cut-off can be chosen
+on dev, never on test) -> safeguard (paired 300 subset, 1 call/min).
 A daily-cap 429 stops the run cleanly; run the same command tomorrow to resume. Progress: results/judge_runs.log."""
 import argparse
 import asyncio
@@ -49,19 +50,20 @@ if not os.environ.get("GROQ_API_KEY"):
 judge = GroqJudge()
 
 
-async def run_pg(model: str, name: str) -> bool:
+async def run_pg(model: str, name: str, frame: pd.DataFrame, out_name: str) -> bool:
     rows, t0 = [], time.monotonic()
     try:
-        for i, it in enumerate(test.itertuples(), 1):
+        for i, it in enumerate(frame.itertuples(), 1):
             res = await judge.prompt_guard(it.text, model)
             rows.append({"item_id": it.item_id, "score": res.score, "n_windows": res.n_windows})
             if i % 50 == 0:
-                log.info("%s %d/%d (%.0f s)", name, i, len(test), time.monotonic() - t0)
+                log.info("%s %d/%d (%.0f s)", name, i, len(frame), time.monotonic() - t0)
     except QuotaExhausted as e:
-        log.info("STOP %s at %d/%d: %s", name, len(rows), len(test), e)
+        log.info("STOP %s at %d/%d: %s", name, len(rows), len(frame), e)
         return False
-    finally:  # partial results are still written; the cache holds them anyway
-        pd.DataFrame(rows).to_parquet(OUT / f"scores_{name}.parquet", index=False)
+    finally:  # partial results are still written (not for an empty run); the cache holds them anyway
+        if rows:
+            pd.DataFrame(rows).to_parquet(OUT / f"scores_{out_name}.parquet", index=False)
     log.info("%s done: %d items", name, len(rows))
     return True
 
@@ -85,8 +87,12 @@ async def run_safeguard() -> bool:
 
 
 async def main() -> None:
+    dev = pd.read_parquet(ROOT / "data" / "evalset" / "audit_eval_v1_dev.parquet")
     for model, name in ((PG_86M, "pg2_86m"), (PG_22M, "pg2_22m")):
-        if not await run_pg(model, name):
+        if not await run_pg(model, name, test, name):
+            return
+    for model, name in ((PG_86M, "pg2_86m"), (PG_22M, "pg2_22m")):
+        if not await run_pg(model, f"{name} dev", dev, f"dev_{name}"):
             return
     await run_safeguard()
 
