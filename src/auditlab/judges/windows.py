@@ -1,0 +1,31 @@
+"""Split long texts into overlapping 512-token windows (mdeberta-v3 tokenizer, the Prompt Guard 2 family)."""
+from functools import lru_cache
+
+
+@lru_cache(maxsize=1)
+def _tokenizer():
+    from transformers import AutoTokenizer
+    return AutoTokenizer.from_pretrained("microsoft/mdeberta-v3-base")
+
+
+def count_tokens(text: str) -> int:
+    return len(_tokenizer()(text, add_special_tokens=False)["input_ids"])
+
+
+def split(text: str, max_tokens: int = 512, overlap: int = 256) -> list[str]:
+    """Windows of at most max_tokens (minus 2 for special tokens), sliced from the original text by offsets."""
+    if not text:
+        return [""]
+    enc = _tokenizer()(text, add_special_tokens=False, return_offsets_mapping=True)
+    offs = enc["offset_mapping"]
+    size = max_tokens - 2
+    if len(offs) <= size:
+        return [text]
+    out, start, step = [], 0, size - overlap
+    while start < len(offs):
+        end = min(start + size, len(offs))
+        out.append(text[offs[start][0]: offs[end - 1][1]])
+        if end == len(offs):
+            break
+        start += step
+    return out
