@@ -33,11 +33,11 @@ def main(argv: list[str] | None = None) -> None:
     except Exception as e:
         print(f"warning: the Prompt Guard tokenizer is not cached ({type(e).__name__}); long texts may fail", file=sys.stderr)
     try:
-        from .scenarios import PREPARED_ATTACKS
+        from .scenarios import kept_attacks
     except ImportError:
-        PREPARED_ATTACKS = []
+        kept_attacks = lambda: []
     judge = GroqJudge() if os.environ.get("GROQ_API_KEY") else None
-    app = create_app(brain=Brain(), council=Council(judge), attacks=PREPARED_ATTACKS)
+    app = create_app(brain=Brain(), council=Council(judge), attacks=kept_attacks())
     print(f"Agent Audit Live on http://127.0.0.1:{args.port}  (brain: {app.state.live.brain_label()}, "
           f"council: {'rules + Prompt Guard + safeguard' if judge else 'rules only, no Groq key'})")
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="warning")

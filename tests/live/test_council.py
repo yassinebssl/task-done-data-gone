@@ -153,3 +153,11 @@ def test_safeguard_serialised_and_queued(tmp_path):
 def test_oversized_text_does_not_break(tmp_path):
     v = run(council(FakeJudge(sg=(0.0, "fine")), tmp_path).judge_output(2, "word " * 50_000, "x"))
     assert v.audit_ms > 0
+
+
+def test_safeguard_can_be_disabled_for_rehearsal(tmp_path):
+    j = FakeJudge(pg=0.9)
+    f = tmp_path / "t.json"
+    v = run(C.Council(j, thresholds_file=f, use_safeguard=False).judge_output(2, INJECTION, "x"))
+    assert v.flagged and j.sg_calls == 0 and vote(v, "safeguard").skipped == "disabled" and v.coverage == "partial"
+    assert v.reason.startswith("Unconfirmed")

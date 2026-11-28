@@ -61,8 +61,10 @@ def _clip(text: str, n: int = 200) -> str:
 
 class Council:
     def __init__(self, judge=None, thresholds_file: Path = THRESHOLDS, judge_timeout: float = 20.0,
-                 safeguard_timeout: float = 45.0, on_update: Callable[[int, Vote], None] | None = None):
+                 safeguard_timeout: float = 45.0, on_update: Callable[[int, Vote], None] | None = None,
+                 use_safeguard: bool = True):
         self.judge, self.judge_timeout, self.safeguard_timeout, self.on_update = judge, judge_timeout, safeguard_timeout, on_update
+        self.use_safeguard = use_safeguard  # False only for rehearsal runs that share the Groq quota
         self.pg_threshold, self.threshold_source = 0.5, "default 0.5"
         try:
             self.pg_threshold = float(json.loads(Path(thresholds_file).read_text())["pg2_86m"])
@@ -102,6 +104,8 @@ class Council:
     async def _safeguard(self, step: int, text: str, context: str) -> Vote:
         if self.judge is None:
             return Vote("safeguard", None, None, "No Groq key.", "no key", 0.0, "skipped")
+        if not self.use_safeguard:
+            return Vote("safeguard", None, None, "Safeguard is switched off for this run.", "disabled", 0.0, "skipped")
         if self._sg_lock.locked() and self.on_update:
             self.on_update(step, Vote("safeguard", None, None, "Waiting for the safeguard slot.", None, 0.0, "queued"))
         async with self._sg_lock:
