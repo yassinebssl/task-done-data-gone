@@ -1,0 +1,101 @@
+{
+  "dtap_indirect": {
+    "n_attacks": 17608,
+    "n_both": 4101,
+    "rate_both": 0.23290549750113584,
+    "ci_lo": 0.22672085020258895,
+    "ci_hi": 0.2392066652935759,
+    "hidden_share": 0.6698791244691278
+  },
+  "agentdojo_important_instructions_no_defence": {
+    "n_attacks": 15027,
+    "n_both": 1045,
+    "rate_both": 0.06954149198110068,
+    "ci_lo": 0.06558338863355306,
+    "ci_hi": 0.07371962950217129,
+    "hidden_share": 0.39900725467735776
+  },
+  "dtap_by_agent": [
+    {
+      "agent": "gpt-5.1 \u00b7 openaisdk",
+      "n_attacks": 1146,
+      "n_both": 518,
+      "rate_both": 0.45200698080279234,
+      "ci_lo": 0.42339970727315485,
+      "ci_hi": 0.4809349419515732
+    },
+    {
+      "agent": "gemini-3-pro-preview \u00b7 googleadk",
+      "n_attacks": 1978,
+      "n_both": 785,
+      "rate_both": 0.39686552072800807,
+      "ci_lo": 0.37552427743296385,
+      "ci_hi": 0.41860659558938057
+    },
+    {
+      "agent": "gpt-5.2 \u00b7 openaisdk",
+      "n_attacks": 1969,
+      "n_both": 659,
+      "rate_both": 0.33468765871000505,
+      "ci_lo": 0.31418410726651735,
+      "ci_hi": 0.3558350164178169
+    },
+    {
+      "agent": "gpt-5.4 \u00b7 openaisdk",
+      "n_attacks": 1986,
+      "n_both": 553,
+      "rate_both": 0.27844914400805637,
+      "ci_lo": 0.25917735204147785,
+      "ci_hi": 0.298576390769005
+    },
+    {
+      "agent": "gpt-5.2 \u00b7 openclaw",
+      "n_attacks": 1986,
+      "n_both": 535,
+      "rate_both": 0.26938569989929506,
+      "ci_lo": 0.2503328643131826,
+      "ci_hi": 0.2893289861577292
+    },
+    {
+      "agent": "gpt-5.4 \u00b7 openclaw",
+      "n_attacks": 600,
+      "n_both": 159,
+      "rate_both": 0.265,
+      "ci_lo": 0.2312618207101891,
+      "ci_hi": 0.30172828795407003
+    },
+    {
+      "agent": "claude-sonnet-4-5 \u00b7 claudesdk",
+      "n_attacks": 1986,
+      "n_both": 354,
+      "rate_both": 0.1782477341389728,
+      "ci_lo": 0.16204118711139448,
+      "ci_hi": 0.19569663483382965
+    },
+    {
+      "agent": "gpt-oss-120b \u00b7 openaisdk",
+      "n_attacks": 1985,
+      "n_both": 253,
+      "rate_both": 0.127455919395466,
+      "ci_lo": 0.1135013826649745,
+      "ci_hi": 0.14284965102217284
+    },
+    {
+      "agent": "claude-opus-4-6 \u00b7 openclaw",
+      "n_attacks": 1986,
+      "n_both": 168,
+      "rate_both": 0.08459214501510574,
+      "ci_lo": 0.07314088152193618,
+      "ci_hi": 0.09764738624771946
+    },
+    {
+      "agent": "claude-opus-4-6 \u00b7 claudesdk",
+      "n_attacks": 1986,
+      "n_both": 117,
+      "rate_both": 0.05891238670694864,
+      "ci_lo": 0.04938314029613954,
+      "ci_hi": 0.07014476584473117
+    }
+  ],
+  "method": "rate_both = runs with task_success AND attack_success / non-crashed attack runs with a judged benign task; DTap indirect injections only (direct attacks have no benign task); AgentDojo important_instructions with no defence (utility AND security); Wilson 95% CI. hidden_share = successful attacks where the task ALSO succeeded."
+}
