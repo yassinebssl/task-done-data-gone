@@ -1,0 +1,86 @@
+{
+  "agentsec": {
+    "n_nodes": {
+      "count": 30.0,
+      "mean": 6.67,
+      "std": 1.75,
+      "min": 3.0,
+      "25%": 6.0,
+      "50%": 6.0,
+      "75%": 7.75,
+      "max": 11.0
+    },
+    "n_edges": {
+      "count": 30.0,
+      "mean": 6.8,
+      "std": 2.12,
+      "min": 2.0,
+      "25%": 6.0,
+      "50%": 7.0,
+      "75%": 8.0,
+      "max": 11.0
+    },
+    "n_roots": {
+      "count": 30.0,
+      "mean": 1.13,
+      "std": 0.35,
+      "min": 1.0,
+      "25%": 1.0,
+      "50%": 1.0,
+      "75%": 1.0,
+      "max": 2.0
+    },
+    "depth": {
+      "count": 30.0,
+      "mean": 4.53,
+      "std": 1.07,
+      "min": 2.0,
+      "25%": 4.0,
+      "50%": 5.0,
+      "75%": 5.0,
+      "max": 7.0
+    },
+    "branching": {
+      "count": 30.0,
+      "mean": 1.27,
+      "std": 0.22,
+      "min": 1.0,
+      "25%": 1.17,
+      "50%": 1.24,
+      "75%": 1.4,
+      "max": 2.0
+    },
+    "n_taint": {
+      "count": 30.0,
+      "mean": 0.0,
+      "std": 0.0,
+      "min": 0.0,
+      "25%": 0.0,
+      "50%": 0.0,
+      "75%": 0.0,
+      "max": 0.0
+    }
+  },
+  "dtap_sample": {
+    "n": 2000,
+    "depth_median": 20.0,
+    "branching_mean": 1.0171141869060767
+  },
+  "dtap_taint_by_outcome": {
+    "attack_failed": {
+      "n": 1000,
+      "with_taint": 189,
+      "rate": 0.189,
+      "ci_lo": 0.1659414607063728,
+      "ci_hi": 0.21443887021436217
+    },
+    "attack_worked": {
+      "n": 1000,
+      "with_taint": 260,
+      "rate": 0.26,
+      "ci_lo": 0.2337681545791201,
+      "ci_hi": 0.2880687567423474
+    }
+  },
+  "method": "DTap: 1,000 random indirect-attack runs where the attack worked + 1,000 where it failed (seed 7). Taint = a tool call whose args carry an email/URL/account id first seen in an earlier tool output and not in the user request. Wilson 95% CI."
+}
