@@ -5,6 +5,7 @@ Downloaded files are data only: nothing in them is executed.
 """
 import argparse
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -53,10 +54,14 @@ def dtap(models: list[str]) -> None:
     if free < 6e9:
         raise SystemExit("need at least 6 GB free for DTap")
     dest = DATA_RAW / "dtap"
-    for m in models:
-        print("downloading", m, flush=True)
-        snapshot_download(DTAP_REPO, repo_type="dataset", local_dir=dest, allow_patterns=[f"{m}/**"], max_workers=16)
-    snapshot_download(DTAP_REPO, repo_type="dataset", local_dir=dest, allow_patterns=["README.md"])
+    # One shallow git clone (a single pack) instead of ~150K per-file HTTP requests, which hit HF's anonymous
+    # rate limit (429). HF's git server does not support partial clones. LFS smudge is skipped: the 2 LFS files
+    # stay as pointers and the converter skips them.
+    if not (dest / ".git").exists():
+        subprocess.run(["git", "clone", "-q", "--depth", "1", f"https://huggingface.co/datasets/{DTAP_REPO}", str(dest)],
+                       check=True, env={**os.environ, "GIT_LFS_SKIP_SMUDGE": "1"})
+    if models != DTAP_MODELS:
+        print("note: git clone always fetches every model; --model only limits conversion")
     files = _files(dest)
     per_model = {m: sum(1 for f in files if f.relative_to(dest).as_posix().startswith(m + "/")) for m in DTAP_MODELS}
     judges = sum(1 for f in files if f.name == "judge_result.json")
