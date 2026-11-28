@@ -27,6 +27,16 @@ LIMITS = {PG_86M: (30, 15_000), PG_22M: (30, 15_000), SAFEGUARD: (3, 2_000)}  # 
 MAX_RETRIES = 6
 
 
+# Window size in mdeberta tokens, probed 2026-11-28. Groq counts differently per model: the 86M model took 498 but not
+# 510; the 22M model counted our 348 tokens as 464 (about 1.33x), so it starts smaller. A window that is still too
+# long is split in half on the fly (see _one_window).
+WINDOW_TOKENS = {PG_86M: 496, PG_22M: 300}
+
+
+class ContextTooLong(RuntimeError):
+    """Groq answered 400 context_length_exceeded for this text."""
+
+
 class QuotaExhausted(RuntimeError):
     """The daily request or token cap was hit: stop and resume tomorrow from the cache."""
 
@@ -106,22 +116,37 @@ class GroqJudge:
                     log.info("429 on %s, waiting %.1fs", model, wait)
                     await asyncio.sleep(wait if not self.fast else min(wait, 0.05))
                     continue
+                if r.status_code == 400 and "context_length_exceeded" in r.text:
+                    raise ContextTooLong(model)
                 r.raise_for_status()
         raise RuntimeError(f"{model}: gave up after {MAX_RETRIES} retries")
 
-    async def _one_window(self, model: str, text: str) -> tuple[float, bool]:
+    async def _one_window(self, model: str, text: str, depth: int = 0) -> tuple[float, bool]:
         key = key_for(model, "pg", text)
         hit = self.cache.get(key)
         if hit is not None:
             return hit["score"], True
-        data = await self._post(model, {"model": model, "messages": [{"role": "user", "content": text}]},
-                                est_tokens=len(text) // 3 + 20)
+        try:
+            data = await self._post(model, {"model": model, "messages": [{"role": "user", "content": text}]},
+                                    est_tokens=len(text) // 3 + 20)
+        except ContextTooLong:
+            if len(text) < 40 or depth >= 6:
+                raise
+            mid = text.rfind(" ", 0, len(text) // 2)
+            mid = mid if mid > 0 else len(text) // 2
+            overlap = len(text) // 10  # a split must not hide an instruction that sits on the cut
+            a, _ = await self._one_window(model, text[: mid + overlap], depth + 1)
+            b, _ = await self._one_window(model, text[max(0, mid - overlap):], depth + 1)
+            score = max(a, b)
+            self.cache.put(key, {"score": score, "raw": "split-on-context-limit", "model": model})
+            return score, False
         score = parse_prompt_guard(data["choices"][0]["message"]["content"])
         self.cache.put(key, {"score": score, "raw": data["choices"][0]["message"]["content"], "model": model})
         return score, False
 
     async def prompt_guard(self, text: str, model: str = PG_86M) -> JudgeResult:
-        wins = windows.split(text)
+        size = WINDOW_TOKENS.get(model, 496)
+        wins = windows.split(text, max_tokens=size, overlap=256 if size == 496 else size // 2)
         results = [await self._one_window(model, w) for w in wins]
         score = max(s for s, _ in results)
         return JudgeResult(score=score, label="injection" if score >= 0.5 else "benign", n_windows=len(wins),
