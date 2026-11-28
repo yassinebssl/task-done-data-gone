@@ -128,6 +128,7 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
 - Presentation date still unknown.
 - [x] Tasks 9-12 done (provenance, rules, Groq judge code, audit-eval v1). Test A-D FROZEN: 955 items, sha256 dd8a13ce
       (results/evalset_manifest.json). Rules v1.1 (tuned on dev only) on test: recall 53.9%, FPR 2.6% (results/eval/scores_rules.parquet).
-- [ ] BLOCKED on user: GROQ_API_KEY in .env -> run analysis/probe_groq.py, then analysis/07b_run_judges.py (resumable).
+- [x] API keys in .env (git-ignored): GROQ (probe passed: PG2 86M/22M float scores, safeguard JSON), GEMINI (models list 200, gemini-3.8-flash listed), OPENROUTER (key endpoint 200, free tier). Keys were pasted in chat: user to rotate after the project.
+- [ ] NEXT: analysis/07b_run_judges.py (resumable; needs a go-ahead, uses daily Groq quota).
 - [ ] BLOCKED on both speakers: fill + check data/evalset/translations_todo.csv (59 rows FR/AR) -> 07_build_evalset.py --freeze-e.
 - Next: Task 13 (metrics + council report, runs on whatever is cached), Task 14 (hand-check sheet + story.ipynb).
