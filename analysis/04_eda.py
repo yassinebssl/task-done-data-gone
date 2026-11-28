@@ -30,6 +30,9 @@ def save_fig(fig, name):
 
 
 sessions = load_sessions()
+# one label per agent setup: DTap runs the same model under several frameworks
+sessions["agent"] = sessions["model"].where(~sessions["defence"].fillna("").str.startswith("framework:"),
+                                            sessions["model"] + " · " + sessions["defence"].str.removeprefix("framework:"))
 summary = {"overview": eda.overview(sessions).to_dict("records"),
            "missing_share": {s: eda.missing_share(g).to_dict() for s, g in sessions.groupby("source")},
            "trace_length": eda.trace_length(sessions).to_dict("records"),
@@ -37,7 +40,7 @@ summary = {"overview": eda.overview(sessions).to_dict("records"),
 eda.overview(sessions).to_csv(out / "overview.csv", index=False)
 
 cuts = {"agentdojo": [["model"], ["defence"], ["attack_type"], ["domain"]],
-        "dtap": [["model"], ["risk_category"], ["injection_vector"], ["domain"], ["defence"]]}
+        "dtap": [["agent"], ["risk_category"], ["injection_vector"], ["domain"]]}
 for src, groups in cuts.items():
     s = sessions[sessions.source == src]
     if s.empty:
@@ -55,6 +58,8 @@ for src, groups in cuts.items():
             elif by[0] == "attack_type":
                 data = s[(s.model == "gpt-4o-2024-05-13") & (s.defence == "none")]
                 scope = "AgentDojo, model = gpt-4o, no defence"
+        if src == "dtap" and by[0] in ("agent", "domain", "risk_category"):
+            data, scope = s[s.injection_vector == "indirect"], "DTap, indirect injections only"
         t = eda.attack_success_by(data, by)
         name = f"{src}_attack_by_{by[0]}"
         t.to_csv(out / f"{name}.csv", index=False)
@@ -63,7 +68,9 @@ for src, groups in cuts.items():
     tu.to_csv(out / f"{src}_tool_usage.csv", index=False)
     st = load_tool_steps(src)
     tool = st[st.role == "tool"]
-    summary[f"{src}_tool_error_rate"] = float((tool.status == "error").mean()) if len(tool) else None
+    known = tool[tool.status.notna()]
+    summary[f"{src}_tool_error_rate"] = float((known.status == "error").mean()) if len(known) else None
+    summary[f"{src}_tool_status_missing_share"] = float(tool.status.isna().mean()) if len(tool) else None
 
 save_fig(eda.figure_trace_length(sessions[sessions.source != "agentsec"]), "eda_trace_length")
 (out / "summary.json").write_text(json.dumps(summary, indent=2, default=str))

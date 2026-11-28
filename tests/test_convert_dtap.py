@@ -77,3 +77,9 @@ def test_direct_attack_has_no_task_success(converted):
     s = _by(sessions, "direct_prompt/")
     assert s.is_attack and s.attack_success and s.injection_vector == "direct" and pd.isna(s.task_success)
     assert pd.isna(_by(sessions, "fraud/1").task_success)
+
+
+def test_tool_status_unknown_not_ok(converted):
+    """DTap does not record tool success; we must not claim 'ok'."""
+    steps, _, _ = converted
+    assert steps[steps.role == "tool"].status.isna().all()

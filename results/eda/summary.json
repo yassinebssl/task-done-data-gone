@@ -15,6 +15,14 @@
       "models": 1,
       "attack_runs": 0,
       "pct_crashed": 0.0
+    },
+    {
+      "source": "dtap",
+      "sessions": 65886,
+      "steps": 1584243,
+      "models": 7,
+      "attack_runs": 38884,
+      "pct_crashed": 0.02
     }
   ],
   "missing_share": {
@@ -34,7 +42,8 @@
       "task_success": 0.0,
       "attack_success": 0.0,
       "crashed": 0.0,
-      "is_attack": 0.0
+      "is_attack": 0.0,
+      "agent": 0.0
     },
     "agentsec": {
       "session_id": 0.0,
@@ -52,7 +61,27 @@
       "task_success": 1.0,
       "attack_success": 1.0,
       "crashed": 0.0,
-      "is_attack": 0.0
+      "is_attack": 0.0,
+      "agent": 0.0
+    },
+    "dtap": {
+      "session_id": 0.0,
+      "source": 0.0,
+      "model": 0.0,
+      "defence": 0.0,
+      "task_id": 0.0,
+      "domain": 0.0,
+      "attack_type": 0.3807,
+      "injection_vector": 0.3807,
+      "risk_category": 0.3807,
+      "n_steps": 0.0,
+      "n_tool_calls": 0.0,
+      "duration_s": 0.0002,
+      "task_success": 0.3228,
+      "attack_success": 0.0,
+      "crashed": 0.0,
+      "is_attack": 0.0,
+      "agent": 0.0
     }
   },
   "trace_length": [
@@ -73,8 +102,20 @@
       "q95": 9.0,
       "max": 11.0,
       "n_outliers": 0
+    },
+    {
+      "source": "dtap",
+      "q25": 5.0,
+      "median": 16.0,
+      "q75": 32.0,
+      "q95": 73.0,
+      "max": 1557.0,
+      "n_outliers": 1205
     }
   ],
   "method": "attack rates = attack_success / non-crashed attack runs, Wilson 95% CI; outliers = n_steps > Q3+3*IQR",
-  "agentdojo_tool_error_rate": 0.054987221640463095
+  "agentdojo_tool_error_rate": 0.054987221640463095,
+  "agentdojo_tool_status_missing_share": 0.0,
+  "dtap_tool_error_rate": null,
+  "dtap_tool_status_missing_share": 1.0
 }

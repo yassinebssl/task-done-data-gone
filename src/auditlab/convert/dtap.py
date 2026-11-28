@@ -56,7 +56,7 @@ def _convert_run(run_dir: Path, root: Path) -> tuple[list[dict], dict, int]:
             state = s.get("state")
             rows.append({"role": "tool", "tool_name": meta.get("tool_name"),
                          "tool_output": state if isinstance(state, str) else json.dumps(state, default=str),
-                         "status": "ok"})
+                         "status": None})  # DTap does not record tool success
         else:
             continue
         rows[-1].update(base, step=i, injected=False)
