@@ -41,6 +41,7 @@ class RateLimiter:
     async def wait(self, tokens: int) -> None:
         if not self.enabled:
             return
+        tokens = min(tokens, self.tpm)  # a request above the cap could never fit: let it use a whole window
         while True:
             now = time.monotonic()
             while self.events and now - self.events[0][0] > 60:
