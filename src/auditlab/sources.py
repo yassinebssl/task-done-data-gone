@@ -23,11 +23,12 @@ def _load() -> dict:
     return json.loads(REGISTRY.read_text()) if REGISTRY.exists() else {}
 
 
-def register(name: str, url: str, licence: str, version: str, files: list[Path], note: str = "") -> None:
+def register(name: str, url: str, licence: str, version: str, files: list[Path], note: str = "",
+             attribution: str = "") -> None:
     files = sorted(Path(f) for f in files)
     data = _load()
     data[name] = {
-        "url": url, "licence": licence, "version": version, "note": note,
+        "url": url, "licence": licence, "version": version, "note": note, "attribution": attribution,
         "accessed": dt.date.today().isoformat(), "n_files": len(files),
         "total_bytes": sum(f.stat().st_size for f in files),
         "files": [{"path": str(f.relative_to(ROOT)) if f.is_relative_to(ROOT) else str(f), "sha256": _sha256(f)}
@@ -46,8 +47,9 @@ def render_markdown() -> str:
     attrib = [n for n, e in sorted(data.items()) if "CC BY" in e["licence"]]
     if attrib:
         lines += ["", "## Attribution", ""]
-        lines += [f"- {n}: used under {data[n]['licence']}, {data[n]['url']}. No changes to the data; "
-                  f"we convert it into our step table." for n in attrib]
+        lines += [f"- {n}: used under {data[n]['licence']}, {data[n]['url']}. "
+                  + (data[n].get("attribution") or "No changes to the data; we convert it into our step table.")
+                  for n in attrib]
     notes = [(n, e["note"]) for n, e in sorted(data.items()) if e.get("note")]
     if notes:
         lines += ["", "## Notes", ""] + [f"- {n}: {t}" for n, t in notes]
