@@ -95,3 +95,12 @@ def test_key_never_logged(tmp_path, caplog):
     judge, _ = _judge(tmp_path, lambda req, n: _chat("0.5"))
     judge.run(judge.prompt_guard("hello"))
     assert KEY not in caplog.text and KEY not in repr(judge)
+
+
+def test_every_window_fits_after_retokenizing():
+    """Slicing by character offsets can add a token; Groq counts the 2 special tokens too (limit 512)."""
+    import pandas as pd
+    from auditlab.paths import ROOT
+    item = pd.read_parquet(ROOT / "data/evalset/audit_eval_v1_test.parquet").set_index("item_id").text["test-A-0027"]
+    for w in windows.split(item):
+        assert windows.count_tokens(w) <= 510

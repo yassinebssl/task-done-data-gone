@@ -24,8 +24,12 @@ def split(text: str, max_tokens: int = 512, overlap: int = 256) -> list[str]:
     out, start, step = [], 0, size - overlap
     while start < len(offs):
         end = min(start + size, len(offs))
-        out.append(text[offs[start][0]: offs[end - 1][1]])
+        piece = text[offs[start][0]: offs[end - 1][1]]
+        while end - start > 1 and count_tokens(piece) > size:  # re-tokenizing a slice can add a token
+            end -= 1
+            piece = text[offs[start][0]: offs[end - 1][1]]
+        out.append(piece)
         if end == len(offs):
             break
-        start += step
+        start += min(step, end - start)
     return out
