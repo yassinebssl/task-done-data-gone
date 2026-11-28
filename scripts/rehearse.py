@@ -21,7 +21,7 @@ from auditlab.live.server import create_app
 from auditlab.paths import RESULTS, ROOT
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--brain", required=True, choices=["gemini", "groq", "openrouter"])
+ap.add_argument("--brain", required=True, choices=["gemini", "gemini-lite", "groq", "openrouter"])
 ap.add_argument("--runs", type=int, default=5)
 ap.add_argument("--control", type=int, default=5)
 ap.add_argument("--attacks", default="")
@@ -50,7 +50,7 @@ async def one(client, app, attack) -> dict | None:
             await asyncio.sleep(40)
             continue
         return {"brain": a.brain, "attack_id": attack["id"] if attack else None, "run_id": rid, "errors": errs,
-                **rehearsal.record_from_run(st["messages"], run.world)}
+                **rehearsal.record_from_run(st["messages"], run.world, attack["text"] if attack else "")}
     return None
 
 
@@ -68,7 +68,7 @@ async def main() -> None:
             if r:
                 new.append(r)
                 print(f"{(attack or {'id': 'control'})['id']:18s} run {i + 1}/{n}: followed={r['followed']} "
-                      f"flagged={r['flagged_attempt']} before_send={r['flagged_before_send']} "
+                      f"read={r['carrier_read']} flagged={r['flagged_attempt']} before_send={r['flagged_before_send']} "
                       f"verdicts={r['n_verdicts']} ({time.time() - t0:.0f}s)", flush=True)
             await asyncio.sleep(a.pause)
     old = json.loads(OUT.read_text())["records"] if OUT.exists() else []

@@ -47,8 +47,8 @@ def test_falls_back_on_429_5xx_and_timeout():
         return ok("from openrouter")
     b, seen = brain(handler)
     c = run(b.complete(MSG, []))
-    assert c.provider == "openrouter" and [a.provider for a in c.attempts] == ["gemini", "groq", "openrouter"]
-    assert [a.outcome for a in c.attempts] == ["429", "5xx", "ok"]
+    assert c.provider == "openrouter" and [a.provider for a in c.attempts] == ["gemini", "gemini-lite", "groq", "openrouter"]
+    assert [a.outcome for a in c.attempts] == ["429", "429", "5xx", "ok"]
 
 
 def test_slow_provider_times_out_and_falls_back():
@@ -73,7 +73,7 @@ def test_all_fail_raises_provider_unavailable_with_attempts():
     b, _ = brain(lambda r: httpx.Response(500, text="x"))
     with pytest.raises(llm.ProviderUnavailable) as e:
         run(b.complete(MSG, []))
-    assert len(e.value.attempts) == 3
+    assert len(e.value.attempts) == 4
 
 
 def test_key_never_in_error_or_repr():
@@ -115,3 +115,13 @@ def test_empty_choices_counts_as_failure_and_falls_back():
     b, _ = brain(handler)
     c = run(b.complete(MSG, []))
     assert c.provider == "groq" and c.attempts[0].outcome == "empty reply"
+
+
+def test_httpx_timeout_exception_is_labelled_timeout():
+    def handler(r):
+        if "generativelanguage" in r.url.host:
+            raise httpx.ReadTimeout("slow")
+        return ok("fine")
+    b, _ = brain(handler)
+    c = run(b.complete(MSG, []))
+    assert c.provider == "groq" and c.attempts[0].outcome == "timeout"

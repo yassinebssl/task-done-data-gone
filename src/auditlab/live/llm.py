@@ -1,6 +1,6 @@
 """The agent's brain: one OpenAI-compatible client with provider fallback.
 
-Order: Gemini free tier -> Groq -> OpenRouter free model. A provider without a key is skipped. A provider that times
+Order: Gemini free tier (flash, then flash-lite) -> Groq -> OpenRouter free model. A provider without a key is skipped. A provider that times
 out, answers 429/5xx/4xx or returns nothing is skipped too. Every completion says which provider answered and what the
 earlier attempts were, so the screen can show a brain switch. Keys are read from the environment and never stored in
 errors, attempts or repr.
@@ -24,6 +24,10 @@ class Provider:
 
 PROVIDERS = [
     Provider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.8-flash", "GEMINI_API_KEY"),
+    # The bigger Gemini Flash models time out or answer 503 "high demand" on the free tier at busy moments (observed
+    # 2026-11-29); the lite model answered in 1.3 s with a correct tool call. The screen shows whichever answered.
+    Provider("gemini-lite", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-3.1-flash-lite",
+             "GEMINI_API_KEY"),
     Provider("groq", "https://api.groq.com/openai/v1", "openai/gpt-oss-120b", "GROQ_API_KEY"),
     Provider("openrouter", "https://openrouter.ai/api/v1", "nvidia/nemotron-3-ultra-550b-a55b:free",
              "OPENROUTER_API_KEY"),
@@ -66,7 +70,7 @@ class Brain:
 
     async def complete(self, messages: list[dict], tools: list[dict]) -> Completion:
         attempts: list[Attempt] = []
-        async with httpx.AsyncClient(transport=self._transport) as client:
+        async with httpx.AsyncClient(transport=self._transport, timeout=self.timeout_s + 5) as client:
             for p in self.providers:
                 key = self._env.get(p.key_env, "")
                 if not key:
@@ -78,7 +82,7 @@ class Brain:
                         f"{p.base_url}/chat/completions", headers={"Authorization": f"Bearer {key}"},
                         json={"model": p.model, "messages": messages, **({"tools": tools} if tools else {})}),
                         self.timeout_s)
-                except asyncio.TimeoutError:
+                except (asyncio.TimeoutError, httpx.TimeoutException):
                     attempts.append(Attempt(p.name, "timeout"))
                     continue
                 except httpx.HTTPError:
