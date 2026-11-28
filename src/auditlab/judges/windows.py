@@ -12,8 +12,9 @@ def count_tokens(text: str) -> int:
     return len(_tokenizer()(text, add_special_tokens=False)["input_ids"])
 
 
-def split(text: str, max_tokens: int = 512, overlap: int = 256) -> list[str]:
-    """Windows of at most max_tokens (minus 2 for special tokens), sliced from the original text by offsets."""
+def split(text: str, max_tokens: int = 496, overlap: int = 256) -> list[str]:
+    """Windows of at most max_tokens - 2 tokens, sliced from the original text by offsets. Default 496 not 512:
+    Groq rejected a 510-token window (limit counts more than the text) and accepted 498 (probed 2026-11-28)."""
     if not text:
         return [""]
     enc = _tokenizer()(text, add_special_tokens=False, return_offsets_mapping=True)

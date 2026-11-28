@@ -103,4 +103,4 @@ def test_every_window_fits_after_retokenizing():
     from auditlab.paths import ROOT
     item = pd.read_parquet(ROOT / "data/evalset/audit_eval_v1_test.parquet").set_index("item_id").text["test-A-0027"]
     for w in windows.split(item):
-        assert windows.count_tokens(w) <= 510
+        assert windows.count_tokens(w) <= 496
