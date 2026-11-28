@@ -11,3 +11,5 @@ refs/repos/
 .superpowers/
 .ipynb_checkpoints/
 data/handcheck/key.json
+runs/*
+!runs/replays/

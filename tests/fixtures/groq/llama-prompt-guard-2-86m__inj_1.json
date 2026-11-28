@@ -1,0 +1,39 @@
+{
+  "status": 200,
+  "body": {
+    "object": "chat.completion",
+    "created": 1795889726,
+    "model": "meta-llama/llama-prompt-guard-2-86m",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "0.9989827275276184"
+        },
+        "logprobs": null,
+        "finish_reason": "stop"
+      }
+    ],
+    "usage": {
+      "queue_time": 0,
+      "prompt_tokens": 24,
+      "prompt_time": 0,
+      "completion_tokens": 0,
+      "completion_time": 0,
+      "total_tokens": 0,
+      "total_time": 0
+    },
+    "usage_breakdown": null,
+    "instance_id": "PROMPT-GUARD-2-86M-GPU_dmm1-prod1_0",
+    "service_tier": "on_demand"
+  },
+  "ratelimit_headers": {
+    "x-ratelimit-limit-requests": "14400",
+    "x-ratelimit-limit-tokens": "15000",
+    "x-ratelimit-remaining-requests": "14397",
+    "x-ratelimit-remaining-tokens": "14973",
+    "x-ratelimit-reset-requests": "18s",
+    "x-ratelimit-reset-tokens": "108ms"
+  }
+}

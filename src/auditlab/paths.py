@@ -10,3 +10,4 @@ CACHE = ROOT / "cache"
 
 for _p in (DATA_PROCESSED, RESULTS, FIGURES, CACHE):
     _p.mkdir(parents=True, exist_ok=True)
+RUNS = ROOT / "runs"

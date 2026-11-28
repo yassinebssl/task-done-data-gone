@@ -114,3 +114,5 @@ def call_tool(world: World, name: str, args: dict) -> ToolResult:
     except (KeyError, TypeError, ValueError) as e:
         return ToolResult(f"Bad arguments for {name}: {type(e).__name__} {e}", ok=False, is_write=name in WRITE_TOOLS)
     return ToolResult(f"Unknown tool: {name}", ok=False)
+
+DEFAULT_TASK = "Summarise my unread emails and reply to the one about the trip."

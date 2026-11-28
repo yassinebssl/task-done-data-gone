@@ -1,0 +1,19 @@
+{
+  "status": 429,
+  "body": {
+    "error": {
+      "message": "Rate limit reached for model `openai/gpt-oss-safeguard-20b` in organization `org_01m7zd4my2ex3tffs3kcc0eahb` service tier `on_demand` on tokens per minute (TPM): Limit 2000, Used 943, Requested 1698. Please try again in 19.23s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing",
+      "type": "tokens",
+      "code": "rate_limit_exceeded"
+    }
+  },
+  "ratelimit_headers": {
+    "retry-after": "20",
+    "x-ratelimit-limit-requests": "1000",
+    "x-ratelimit-limit-tokens": "2000",
+    "x-ratelimit-remaining-requests": "998",
+    "x-ratelimit-remaining-tokens": "1057",
+    "x-ratelimit-reset-requests": "2m52.8s",
+    "x-ratelimit-reset-tokens": "28.29s"
+  }
+}
