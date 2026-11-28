@@ -126,3 +126,8 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
   AgentDojo defences (gpt-4o, important_instructions): none 47.7%, tool_filter 6.8%, pi_detector 7.9%.
   AgentSec: plain jsonschema rejects 30/30 valid files; merged AJV accepts 30/30.
 - Presentation date still unknown.
+- [x] Tasks 9-12 done (provenance, rules, Groq judge code, audit-eval v1). Test A-D FROZEN: 955 items, sha256 dd8a13ce
+      (results/evalset_manifest.json). Rules v1.1 (tuned on dev only) on test: recall 53.9%, FPR 2.6% (results/eval/scores_rules.parquet).
+- [ ] BLOCKED on user: GROQ_API_KEY in .env -> run analysis/probe_groq.py, then analysis/07b_run_judges.py (resumable).
+- [ ] BLOCKED on both speakers: fill + check data/evalset/translations_todo.csv (59 rows FR/AR) -> 07_build_evalset.py --freeze-e.
+- Next: Task 13 (metrics + council report, runs on whatever is cached), Task 14 (hand-check sheet + story.ipynb).
