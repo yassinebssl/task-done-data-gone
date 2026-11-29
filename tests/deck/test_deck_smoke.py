@@ -57,8 +57,12 @@ async def test_cdp_leaves_no_browser_process_behind():
     async with Browser(port=9340) as b:
         await b.goto("about:blank", settle=0.2)
     import asyncio
-    await asyncio.sleep(1.0)
-    left = subprocess.run(["pgrep", "-f", "remote-debugging-port=9340"], capture_output=True, text=True).stdout.split()
+    left = ["?"]
+    for _ in range(25):                               # the tree needs a moment to die under load
+        left = subprocess.run(["pgrep", "-f", "remote-debugging-port=9340"], capture_output=True, text=True).stdout.split()
+        if not left:
+            break
+        await asyncio.sleep(0.2)
     assert left == []
 
 
