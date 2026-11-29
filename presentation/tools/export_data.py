@@ -54,6 +54,28 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def eval_summary(detectors: list[dict] | None) -> dict | None:
+    """Derived from the detector rows (scope 'all', status complete), never typed: the best single detector by recall."""
+    rows = [r for r in (detectors or []) if r.get("scope") == "all" and r.get("status") == "complete" and isinstance(r.get("recall"), (int, float))
+            and not str(r.get("key", "")).startswith(("council", "vote"))]
+    if not rows:
+        return None
+    best = max(rows, key=lambda r: r["recall"])
+    return {"best_detector": best["detector"], "best_key": best["key"], "best_recall": best["recall"], "best_miss": 1 - best["recall"],
+            "n_detectors": len(rows)}
+
+
+def rehearsal_summary(rehearsal: dict | None) -> dict | None:
+    """Pooled over the prepared attacks of the chosen brain: how often the agent followed, how often the council flagged."""
+    try:
+        attacks = rehearsal["brains"][rehearsal["chosen_brain"]]["attacks"]
+    except (TypeError, KeyError):
+        return None
+    f = sum(a["followed"]["k"] for a in attacks.values()); fn = sum(a["followed"]["n"] for a in attacks.values())
+    g = sum(a["flagged_attempt"]["k"] for a in attacks.values()); gn = sum(a["flagged_attempt"]["n"] for a in attacks.values())
+    return {"followed_k": f, "followed_n": fn, "flagged_k": g, "flagged_n": gn}
+
+
 def build(results: Path, facts_file: Path) -> dict:
     results, missing, inputs = Path(results), [], {}
 
@@ -89,7 +111,12 @@ def build(results: Path, facts_file: Path) -> dict:
     manifest_f = (js(results / "evalset_manifest_F.json") if (results / "evalset_manifest_F.json").exists() else None)
     rehearsal = need("rehearsal.json", js)
     if rehearsal:
-        rehearsal = {**{k: v for k, v in rehearsal.items() if k != "records"}, "n_records": len(rehearsal.get("records", []))}
+        rehearsal = {**{k: v for k, v in rehearsal.items() if k != "records"}, "n_records": len(rehearsal.get("records", [])),
+                     "summary": rehearsal_summary(rehearsal)}
+    handcheck = None
+    if (results / "handcheck.json").exists():
+        inputs["handcheck.json"] = _sha(results / "handcheck.json")
+        handcheck = js(results / "handcheck.json")
     provenance = need("provenance_stats.csv", read_csv)
     graphs = {}
     g = results / "graphs" / "agentsec_success_tool_success.json"
@@ -109,9 +136,10 @@ def build(results: Path, facts_file: Path) -> dict:
             "detectors": detectors, "council": council, "pairwise": pairwise,
             "n": manifest["n"] if manifest else None, "frozen_sha256": manifest["sha256"] if manifest else None,
             "by_slice_label": manifest.get("by_slice_label") if manifest else None,
-            "slice_e": manifest_e, "slice_f": manifest_f},
+            "slice_e": manifest_e, "slice_f": manifest_f, "summary": eval_summary(detectors)},
         "rehearsal": rehearsal,
         "provenance": provenance,
+        "handcheck": handcheck,
         "facts": read_facts(facts_file),
         "meta": {"exported_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "git_commit": git,
                  "inputs": inputs, "missing": sorted(missing)},

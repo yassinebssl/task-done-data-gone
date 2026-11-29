@@ -34,7 +34,7 @@
 
   /* rows: [{label, value, lo, hi, cls?}] (values are rates 0..1); opts: {w,h,min,max,refLines:[{value,label,cls}]} */
   function dotsCI(el, rows, o = {}) {
-    const w = o.w || 1360, rowH = o.rowH || 64, top = 60, h = o.h || top + rows.length * rowH + 40, labelW = o.labelW || 430, right = 40;
+    const w = o.w || 1360, rowH = o.rowH || 64, top = o.top ?? 60, h = o.h || top + rows.length * rowH + 40, labelW = o.labelW || 430, right = 40;
     const min = o.min ?? 0, max = o.max ?? 1, X = (v) => labelW + (w - labelW - right) * ((v - min) / (max - min));
     const s = svg(el, w, h, o.label);
     const ticks = o.ticks || [0, .1, .2, .3, .4, .5];

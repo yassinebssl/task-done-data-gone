@@ -48,5 +48,20 @@
   "slide_id": "s10",
   "text": "95%",
   "source": "confidence level of the Wilson intervals (results/climax.json ci_lo, ci_hi)"
+ },
+ {
+  "slide_id": "s11",
+  "text": "95%",
+  "source": "confidence level of the bootstrap intervals (results/eval/detectors.csv *_lo, *_hi)"
+ },
+ {
+  "slide_id": "s13",
+  "text": "12 90% 62 72",
+  "source": "docs/FACTS.md attacker-moves-second (arXiv:2510.09023: 12 defences, above 90% for most) and rogue-ai-no-attacker (arXiv:2611.26553 preprint: 62 of 72 incidents had no attacker)"
+ },
+ {
+  "slide_id": "s14",
+  "text": "10.5281 18369965 2605.04808 2510.09023 2611.26553 2505.03574 4.0 2.0 32711",
+  "source": "identifiers copied from docs/SOURCES.md (AgentSec DOI, DTap arXiv 2605.04808, licences) and docs/FACTS.md (CVE-2025-32711, arXiv ids 2510.09023, 2611.26553, 2505.03574)"
  }
 ]

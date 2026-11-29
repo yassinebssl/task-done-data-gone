@@ -99,3 +99,33 @@ body.fallback .fb { display: block; }
 .t .num { font-family: inherit; font-variant-numeric: normal; }
 .tapebox.big { margin-top: 56px; gap: 10px; }
 .tapebox.big .line { font-size: 40px; }
+
+/* slides 11-14 */
+.duo { display: grid; grid-template-columns: 760px 1fr; gap: 24px; margin-top: 18px; align-items: start; }
+.fig { margin: 0; }
+.fig figcaption { font-weight: 500; color: var(--ink); text-transform: uppercase; letter-spacing: .05em; }
+.fig .chart { margin-top: 6px; }
+#notinject { margin-top: 6px; }
+#notinject .line { font-size: 26px; }
+.key { display: inline-block; min-width: 56px; text-align: center; font: 700 30px/1 var(--f-tape); border: 3px solid var(--ink); padding: 6px 10px; margin-left: 10px; background: var(--paper); }
+.debit .key { border-color: var(--red); }
+.honest { font: 450 34px/1.34 var(--f-display); color: var(--ink-2); max-width: 1180px; margin: 44px 0 0; }
+.honest .num { color: var(--ink); font-weight: 700; font-family: var(--f-tape); }
+.replay-panel { position: absolute; left: 0; right: 0; bottom: 0; border: 4px solid var(--ink); padding: 24px 30px; display: none; gap: 28px; align-items: center; background: var(--paper-2); }
+.replay-panel p { margin: 0; font: 500 30px/1.3 var(--f-display); }
+.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 40px; }
+.colh { font: 700 28px/1.1 var(--f-tape); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 18px; padding-bottom: 14px; border-bottom: 3px solid var(--ink); }
+.plain { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
+.plain li { font: 450 32px/1.3 var(--f-display); color: var(--ink); padding-bottom: 20px; border-bottom: 2px dotted var(--ink-3); text-wrap: pretty; }
+.plain .num { font-family: var(--f-tape); font-weight: 700; font-size: .9em; }
+.takes { list-style: none; counter-reset: t; padding: 0; margin: 40px 0 0; display: grid; gap: 30px; }
+.takes li { counter-increment: t; display: grid; grid-template-columns: 84px 1fr; column-gap: 24px; align-items: baseline; padding-bottom: 22px; border-bottom: 3px solid var(--ink); }
+.takes li::before { content: counter(t); grid-row: span 2; font: 800 84px/1 var(--f-display); font-stretch: 74%; color: var(--red); }
+.takes b { font: 700 46px/1.1 var(--f-display); font-stretch: 85%; }
+.takes span { font: 450 32px/1.3 var(--f-display); color: var(--ink-2); }
+.takes .num { font-family: inherit; font-variant-numeric: normal; }
+.credits { position: absolute; left: 0; right: 0; bottom: 0; color: var(--ink-2); }
+.credits p { margin: 0 0 6px; font-size: 20px; line-height: 1.4; }
+
+body.fallback .replay-panel { display: flex; }
+.tapebox.big .line { font-size: 38px; }

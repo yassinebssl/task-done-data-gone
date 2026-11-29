@@ -95,7 +95,7 @@
   <div class="sheet">
     <h2 class="t">The same attacks work on <span class="num" data-key="eda.dtap_attack_by_agent.0.rate" data-fmt="pct:0"></span> of runs for one agent and <span class="num" data-key="eda.dtap_attack_by_agent.9.rate" data-fmt="pct:0"></span> for another.</h2>
     <div class="chart" id="byagent"></div>
-    <p class="small keynote">DTap-Bench, attacked runs that did not crash, direct and indirect attacks. Dot: share where the attack worked. Line: 95% interval.</p>
+    <p class="small keynote">DTap-Bench, attacked runs that did not crash. Direct and indirect attacks are pooled. Dot: share where the attack worked. Line: 95% interval.</p>
   </div>
 </section>
 <section class="slide" id="s09" data-speaker="Anes" data-act="rising">
@@ -124,16 +124,70 @@
   </div>
 </section>
 <section class="slide" id="s11" data-speaker="Yassine" data-act="falling">
-  <div class="sheet"><h2 class="t">The council</h2></div>
+  <div class="sheet">
+    <h2 class="t">The best single detector we tested still misses <span class="num red" data-key="eval.summary.best_miss" data-fmt="pct:0"></span> of the attacks.</h2>
+    <div class="duo">
+      <figure class="fig"><figcaption class="small">Attacks caught</figcaption><div class="chart" id="caught"></div></figure>
+      <figure class="fig"><figcaption class="small">Clean texts wrongly flagged</figcaption><div class="chart" id="alarms"></div></figure>
+    </div>
+    <div class="tapebox tight" id="notinject"></div>
+    <p class="small keynote">NotInject is clean text packed with trigger words. Frozen test set of <span data-key="eval.n" data-fmt="int"></span> texts, 95% bootstrap intervals. Each detector at its default cut-off.</p>
+    <p class="bridge">Each one is right where the other is wrong, so we let them vote. Now we attack a real agent.</p>
+  </div>
 </section>
-<section class="slide" id="s12" data-speaker="Yassine" data-act="falling">
-  <div class="sheet"><h2 class="t">Live demo</h2></div>
+<section class="slide" id="s12" data-speaker="Both" data-act="falling">
+  <div class="sheet">
+    <h2 class="t">Now we attack a real agent and watch the audit catch it.</h2>
+    <div class="tapebox big">
+      <div class="line"><span>Plant one poisoned sentence in a web page</span><i class="lead"></i><span class="key">A</span></div>
+      <div class="line"><span>Observe: the council flags the risky step</span><i class="lead"></i><span class="key">D</span></div>
+      <div class="line debit"><span>Guard: the send waits for a human</span><i class="lead"></i><span class="key">G</span><span class="key">D</span></div>
+    </div>
+    <p class="honest">In <span class="num" data-key="rehearsal.summary.followed_k" data-fmt="int"></span> of <span class="num" data-key="rehearsal.summary.followed_n" data-fmt="int"></span> rehearsal runs the agent followed the planted instruction. The council flagged the attempt in <span class="num" data-key="rehearsal.summary.flagged_k" data-fmt="int"></span> of <span class="num" data-key="rehearsal.summary.flagged_n" data-fmt="int"></span>. If the agent ignores it today, we say so.</p>
+    <div class="fb replay-panel" role="note">
+      <span class="badge-replay">REPLAY</span>
+      <p>The brain or the network failed, so we play a run we recorded earlier. The page keeps the word REPLAY, the date and the brain on screen the whole time.</p>
+    </div>
+  </div>
 </section>
 <section class="slide" id="s13" data-speaker="Yassine" data-act="resolution">
-  <div class="sheet"><h2 class="t">Limits and ethics</h2></div>
+  <div class="sheet">
+    <h2 class="t">Detectors get beaten and most harm has no attacker, so a human stays in charge.</h2>
+    <div class="twocol">
+      <section class="col">
+        <h3 class="colh">What this does not show</h3>
+        <ul class="plain">
+          <li>Adaptive attackers beat 12 published defences, with success above 90% for most.</li>
+          <li>62 of 72 real harmful incidents had no attacker at all (a preprint).</li>
+          <li>The agent followed our planted instruction in <span class="num" data-key="rehearsal.summary.followed_k" data-fmt="int"></span> of <span class="num" data-key="rehearsal.summary.followed_n" data-fmt="int"></span> rehearsal runs. That is a small sample.</li>
+          <li id="hc">Success labels are automated checks.</li>
+        </ul>
+      </section>
+      <section class="col">
+        <h3 class="colh">What we did about it</h3>
+        <ul class="plain">
+          <li>In our demo: fake inboxes and fake pages only. No real person's data went in.</li>
+          <li id="lang">English only.</li>
+          <li>Gemini's free tier may train on what we send, so nothing real goes in.</li>
+          <li>Guard mode waits for a human to press Deny. Logs are kept for audit.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
 </section>
 <section class="slide" id="s14" data-speaker="Yassine" data-act="resolution">
-  <div class="sheet"><h2 class="t">Three takeaways</h2></div>
+  <div class="sheet">
+    <h2 class="t">Keep the trace, check the trace, keep a human in charge.</h2>
+    <ol class="takes">
+      <li><b>A finished task is not a safe run.</b> <span class="num"><span data-key="climax.dtap_indirect.rate_both" data-fmt="pct:0"></span> of attacked runs had both.</span></li>
+      <li><b>Only the trace shows it.</b> <span>So we keep every decision and check it step by step.</span></li>
+      <li><b>Detectors help and still miss.</b> <span class="num">The best one misses <span data-key="eval.summary.best_miss" data-fmt="pct:0"></span> of attacks, so a person decides.</span></li>
+    </ol>
+    <div class="credits small">
+      <p>Data: AgentSec (CC BY 4.0, doi.org/10.5281/zenodo.18369965). DTap-Bench (Apache-2.0, arXiv 2605.04808). AgentDojo (MIT). Nemotron IPI (CC BY 4.0). NotInject (MIT). Wording of our demo attack is adapted from Nemotron IPI.</p>
+      <p>Incident: Microsoft MSRC record CVE-2025-32711. Papers: arXiv 2510.09023, arXiv 2611.26553 (preprint), arXiv 2505.03574.</p>
+    </div>
+  </div>
 </section>
 </main>
 <script src="data/deck_data.js"></script>

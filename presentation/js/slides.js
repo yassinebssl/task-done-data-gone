@@ -203,4 +203,85 @@ window.BUILDS = window.BUILDS || {};
     tl.addLabel("s4");
     return tl;
   };
+
+  /* ---- slide 11: detectors compared on the frozen test set ---- */
+  const ORDER = ["rules", "pg2_86m", "pg2_86m_tuned", "pg2_22m", "safeguard", "council", "vote"];
+  const rank = (k) => { const i = ORDER.findIndex((o) => String(k).startsWith(o)); return i < 0 ? 99 : i; };
+  BUILDS.s11 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const det = (D.eval && D.eval.detectors) || [];
+    const all = det.filter((r) => r.scope === "all" && r.status === "complete" && typeof r.recall === "number").sort((a, b) => rank(a.key) - rank(b.key));
+    const caught = el.querySelector("#caught"), alarms = el.querySelector("#alarms"), ni = el.querySelector("#notinject");
+    if (!caught.firstChild && all.length) {
+      Charts.dotsCI(caught, all.map((r) => ({ label: r.detector, value: r.recall, lo: r.recall_lo, hi: r.recall_hi })),
+        { w: 760, rowH: 58, top: 24, min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1], labelW: 280, labelFs: 22, label: "Share of attacks each detector caught, with 95% intervals" });
+      Charts.dotsCI(alarms, all.map((r) => ({ label: "", value: r.fpr, lo: r.fpr_lo, hi: r.fpr_hi, cls: "red" })),
+        { w: 620, rowH: 58, top: 24, min: 0, max: 0.1, ticks: [0, 0.05, 0.1], labelW: 60, label: "Share of clean texts each detector wrongly flagged, with 95% intervals" });
+    }
+    if (!ni.firstChild) {
+      det.filter((r) => r.scope === "slice D" && r.status === "complete" && typeof r.fpr === "number").sort((a, b) => rank(a.key) - rank(b.key)).forEach((r) => {
+        const row = document.createElement("div"); row.className = "line";
+        const a = document.createElement("span"); a.textContent = `${r.detector}, NotInject (${fmtInt(r.n)} clean texts)`;
+        const l = document.createElement("i"); l.className = "lead";
+        const b = document.createElement("b"); b.className = "num"; b.textContent = `${pct(r.fpr, 1)} wrongly flagged`;
+        row.append(a, l, b); ni.append(row);
+      });
+    }
+    const cDots = q(caught, ".dot, .ci"), aDots = q(alarms, ".dot, .ci");
+    tl.fromTo(cDots, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.08, immediateRender: true }, 0.15);
+    tl.addLabel("s1");
+    tl.fromTo(aDots, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.08, immediateRender: true }, ">+0.05");
+    tl.addLabel("s2");
+    print(tl, q(el, "#notinject .line, .keynote"), ">+0.1", { dur: 0.4, stagger: 0.2 });
+    tl.addLabel("s3");
+    rise(tl, q(el, ".bridge"), ">+0.1");
+    tl.addLabel("s4");
+    return tl;
+  };
+
+  /* ---- slide 12: demo handover; F reveals the REPLAY panel ---- */
+  BUILDS.s12 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    print(tl, q(el, ".tapebox .line"), 0.1, { dur: 0.45, stagger: 0.3 });
+    tl.addLabel("s1");
+    rise(tl, q(el, ".honest"), ">+0.1");
+    q(el, ".honest [data-key]").forEach((n) => tl.add(h.countUp(n, 0.6), "<"));
+    tl.addLabel("s2");
+    return tl;
+  };
+
+  /* ---- slide 13: limits and ethics; two lines depend on files that may not exist yet ---- */
+  BUILDS.s13 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const hc = el.querySelector("#hc"), lang = el.querySelector("#lang");
+    if (hc && !hc.dataset.done) {
+      hc.dataset.done = "1";
+      hc.textContent = D.handcheck ? "Success labels are automated checks. We hand-checked a sample by reading runs ourselves; the result is in the notes."
+        : "Success labels are automated checks. We have not hand-checked a sample yet.";
+    }
+    if (lang && !lang.dataset.done) {
+      lang.dataset.done = "1";
+      lang.textContent = D.eval && D.eval.slice_e ? "English first. French and Arabic were checked by both of us and are measured." : "English only. French and Arabic are not measured yet.";
+    }
+    const cols = q(el, ".col");
+    cols.forEach((c, k) => {
+      print(tl, q(c, ".colh"), k * 0.1 + 0.05, { dur: 0.4 });
+      print(tl, q(c, "li"), k * 0.1 + 0.25, { dur: 0.45, stagger: 0.18 });
+    });
+    tl.addLabel("s1", ">");
+    return tl;
+  };
+
+  /* ---- slide 14: the takeaways, one per click ---- */
+  BUILDS.s14 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const items = q(el, ".takes li");
+    items.forEach((li, k) => {
+      rise(tl, [li], k === 0 ? 0.1 : ">+0.1", { dur: 0.5 });
+      tl.addLabel("s" + (k + 1));
+    });
+    rise(tl, q(el, ".credits"), ">+0.1");
+    tl.addLabel("s4");
+    return tl;
+  };
 })();

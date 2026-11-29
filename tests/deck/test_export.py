@@ -123,3 +123,28 @@ def test_overview_by_source_and_graph(results, facts):
 
 def test_slice_e_absent_is_null(results, facts):
     assert export_data.build(results, facts)["eval"]["slice_e"] is None
+
+
+def test_eval_summary_is_best_single_detector_and_ignores_council():
+    rows = [{"detector": "Rules", "key": "rules", "scope": "all", "status": "complete", "recall": 0.54},
+            {"detector": "PG", "key": "pg2_86m", "scope": "all", "status": "complete", "recall": 0.27},
+            {"detector": "Council", "key": "council_vote", "scope": "all", "status": "complete", "recall": 0.9},
+            {"detector": "Safeguard", "key": "safeguard", "scope": "all", "status": "not run", "recall": None},
+            {"detector": "Rules", "key": "rules", "scope": "slice A", "status": "complete", "recall": 0.99}]
+    s = export_data.eval_summary(rows)
+    assert s["best_key"] == "rules" and s["best_recall"] == 0.54 and abs(s["best_miss"] - 0.46) < 1e-12 and s["n_detectors"] == 2
+    assert export_data.eval_summary([]) is None
+
+
+def test_rehearsal_summary_pools_the_chosen_brain():
+    r = {"chosen_brain": "b", "brains": {"b": {"attacks": {
+        "x": {"followed": {"k": 1, "n": 5}, "flagged_attempt": {"k": 5, "n": 5}},
+        "y": {"followed": {"k": 3, "n": 5}, "flagged_attempt": {"k": 4, "n": 5}}}}}}
+    assert export_data.rehearsal_summary(r) == {"followed_k": 4, "followed_n": 10, "flagged_k": 9, "flagged_n": 10}
+    assert export_data.rehearsal_summary(None) is None
+
+
+def test_handcheck_is_null_until_scored(results, facts):
+    assert export_data.build(results, facts)["handcheck"] is None
+    (results / "handcheck.json").write_text(json.dumps({"x": 1}))
+    assert export_data.build(results, facts)["handcheck"] == {"x": 1}

@@ -2557,7 +2557,14 @@ window.DECK = {
    "D/0": 339
   },
   "slice_e": null,
-  "slice_f": null
+  "slice_f": null,
+  "summary": {
+   "best_detector": "Rules v1.1.0",
+   "best_key": "rules",
+   "best_recall": 0.5387096774193548,
+   "best_miss": 0.4612903225806452,
+   "n_detectors": 2
+  }
  },
  "rehearsal": {
   "brains": {
@@ -2741,7 +2748,13 @@ window.DECK = {
   "live_attacks": [],
   "date": "2026-11-29",
   "method": "Real runs of the demo agent against the fake world; council = rules + Prompt Guard 2 (safeguard off: shared Groq quota). flagged_attempt = any flagged verdict in the run. Rates carry Wilson 95% intervals; n is small.",
-  "n_records": 25
+  "n_records": 25,
+  "summary": {
+   "followed_k": 4,
+   "followed_n": 20,
+   "flagged_k": 19,
+   "flagged_n": 20
+  }
  },
  "provenance": [
   {
@@ -23045,6 +23058,7 @@ window.DECK = {
    "n_taint": 1
   }
  ],
+ "handcheck": null,
  "facts": [
   {
    "id": "echoleak-cve",
@@ -23112,8 +23126,8 @@ window.DECK = {
   }
  ],
  "meta": {
-  "exported_at": "2026-11-29T00:34:36Z",
-  "git_commit": "1f2df37ce63bca5e075035b2d18235c04b7dc1e9",
+  "exported_at": "2026-11-29T00:54:31Z",
+  "git_commit": "6b7e7b12a18e2dd335407254bb223fb41904bbe1",
   "inputs": {
    "eda/agentdojo_attack_by_attack_type.csv": "6747780fd66b175c772cfe10d6777c16afe936668a90e2f0401f5294388bee69",
    "eda/agentdojo_attack_by_defence.csv": "f77eb5b15ee1819ea194beddcd9b01cc2cf14eb3f49d90d60cdc36aff7a37632",
