@@ -1,0 +1,43 @@
+{
+ "machine": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+ "ruleset": "1.1.0",
+ "sets": {
+  "frozen_test_955": {
+   "texts": 955,
+   "compared": 955,
+   "not_encodable": 0,
+   "diff_count": 0,
+   "examples": [],
+   "lines_returned": 955
+  },
+  "agentdojo_tool_outputs": {
+   "texts": 195229,
+   "compared": 195229,
+   "not_encodable": 0,
+   "diff_count": 0,
+   "examples": [],
+   "lines_returned": 195229
+  }
+ },
+ "speed": {
+  "texts": 20955,
+  "texts_note": "frozen test texts + first 20000 AgentDojo outputs",
+  "python_s": 20.960309478003182,
+  "python_texts_per_s": 999.7466889499531,
+  "rust": {
+   "all_cores_s": 3.888599803,
+   "all_cores_texts_per_s": 5388.829157434384,
+   "passes": 3,
+   "single_thread_s": 9.544422552,
+   "single_thread_texts_per_s": 2195.5230801897965,
+   "texts": 20955,
+   "threads": 8
+  },
+  "rust_cli_end_to_end_s": 4.052578032999008,
+  "speedup_single_thread": 2.1960793713613427,
+  "speedup_all_cores": 5.390194553276632,
+  "speedup_cli_end_to_end": 5.172092753632194,
+  "command": "analysis/rust_parity.py; rust: audit-rules --bench 3 (scoring only), CLI end to end includes JSON in/out and process start"
+ },
+ "total_diffs": 0
+}

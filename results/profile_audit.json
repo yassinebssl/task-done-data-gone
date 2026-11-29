@@ -1,0 +1,38 @@
+{
+ "rules_ms": {
+  "n": 440,
+  "p50": 0.35972249861515593,
+  "p95": 1.0748220011009835,
+  "mean": 0.4484735817806557
+ },
+ "pg2_ms": {
+  "n": 220,
+  "p50": 1.0020565005106619,
+  "p95": 296.21469500125386,
+  "mean": 32.47000501821524
+ },
+ "safeguard_ms": {
+  "n": 0,
+  "p50": 0.0,
+  "p95": 0.0,
+  "mean": 0.0
+ },
+ "batch_texts_per_s": 2288.7660815654554,
+ "batch_texts_measured": 955,
+ "batch_workload_texts": 413196,
+ "batch_workload_source": "results/eda/overview.csv, AgentDojo steps (upper bound)",
+ "gates": {
+  "live_share": 0.25,
+  "batch_seconds": 120
+ },
+ "machine": "Intel(R) Core(TM) i5-8365U CPU @ 1.60GHz",
+ "python": "3.12.3",
+ "rehearsal": {
+  "date": "2026-11-29",
+  "brain": "gemini-lite",
+  "n_records": 25
+ },
+ "command": "analysis/profile_audit.py (rules: best of 5 passes over the frozen test texts)",
+ "batch_projection_s": 180.5322104901978,
+ "port": true
+}

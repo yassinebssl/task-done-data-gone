@@ -14,3 +14,4 @@ data/handcheck/key.json
 runs/*
 !runs/replays/
 presentation/qa/
+rust/audit-rules/target/
