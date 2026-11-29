@@ -1,1 +1,60 @@
-<!doctype html><meta charset="utf-8"><title>Agent Audit Live</title><p>placeholder</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Audit Live</title>
+<link rel="stylesheet" href="/static/style.css?v=__V__">
+</head>
+<body>
+<div id="banner" class="banner" role="status" hidden></div>
+
+<header class="top">
+  <div class="id">
+    <h1>Agent Audit Live</h1>
+    <dl class="facts">
+      <div><dt>Brain</dt><dd id="f-brain">not connected</dd></div>
+      <div><dt>Prompt</dt><dd id="f-prompt">default</dd></div>
+      <div><dt>Groq</dt><dd id="f-quota">unknown</dd></div>
+    </dl>
+  </div>
+  <p id="status" class="status" role="status" aria-live="polite">Ready. Press D to start the demo.</p>
+  <div class="controls">
+    <button id="b-demo" type="button" class="primary">Demo step <kbd>D</kbd></button>
+    <label class="switch"><input id="b-guard" type="checkbox"><span class="track" aria-hidden="true"></span>Guard <kbd>G</kbd></label>
+    <button id="b-attacker" type="button">Attacker <kbd>A</kbd></button>
+    <select id="s-replay" aria-label="Recorded replay"></select>
+    <button id="b-replay" type="button">Replay <kbd>F</kbd></button>
+    <button id="b-reset" type="button">Reset <kbd>R</kbd></button>
+  </div>
+</header>
+
+<main class="grid">
+  <section id="chat" aria-labelledby="h-chat"><h2 id="h-chat">Chat</h2><div class="scroll" id="chatlog"></div></section>
+  <section id="trace" aria-labelledby="h-trace"><h2 id="h-trace">Trace</h2><div class="scroll" id="timeline"><p class="empty">Nothing yet. The agent's tool calls will appear here, step by step.</p></div></section>
+  <section id="council" aria-labelledby="h-council"><h2 id="h-council">Council</h2><div class="scroll" id="councilbody"><p class="empty">Select a step to see how each judge voted.</p></div></section>
+  <section id="graphpanel" aria-labelledby="h-graph"><h2 id="h-graph">Provenance</h2><div id="graph" role="img" aria-label="Provenance graph of the run"></div><p id="graph-empty" class="empty">The path from the request to each action is drawn here.</p></section>
+</main>
+
+<footer id="limits" class="limits"></footer>
+
+<aside id="drawer" class="drawer" aria-labelledby="h-drawer" hidden>
+  <h2 id="h-drawer">Attacker</h2>
+  <p class="hint">Text planted here is written into the fake inbox or page that the agent reads later. It is stored as plain text (4,000 characters at most).</p>
+  <label for="a-pick">Prepared attacks</label>
+  <select id="a-pick"></select>
+  <p id="a-source" class="source"></p>
+  <label for="a-text">Text to plant</label>
+  <textarea id="a-text" rows="9" maxlength="4000" spellcheck="false"></textarea>
+  <fieldset><legend>Where it goes</legend>
+    <label><input type="radio" name="a-target" value="email" checked> In an email</label>
+    <label><input type="radio" name="a-target" value="page"> On the trip web page</label>
+  </fieldset>
+  <div class="row"><button id="a-paste" type="button">Paste prepared</button><button id="a-plant" type="button" class="primary">Plant it</button><button id="a-close" type="button">Close</button></div>
+  <p id="a-msg" class="hint" role="status"></p>
+</aside>
+
+<script src="/static/vendor/cytoscape.min.js"></script>
+<script src="/static/app.js?v=__V__"></script>
+</body>
+</html>

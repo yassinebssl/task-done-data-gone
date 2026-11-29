@@ -5,6 +5,7 @@ Every message of a run is kept in order (`Run.messages`), so a page that reconne
 never makes it wait; in guard mode the gate holds a flagged write until a human decides.
 """
 import asyncio
+import hashlib
 import json
 import logging
 import re
@@ -17,7 +18,7 @@ from urllib.parse import urlparse
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -27,6 +28,7 @@ from . import replay as replay_mod
 from .agent import Event, run_agent
 from .guard import Approvals, make_gate
 from .tracer import Tracer
+from .limits import limit_lines
 from .world import DEFAULT_TASK, MAX_ATTACK_CHARS, WRITE_TOOLS, build_world
 
 log = logging.getLogger(__name__)
@@ -243,7 +245,15 @@ def create_app(brain=None, council=None, runs_dir: Path = RUNS, hold_timeout: fl
 
     @app.get("/")
     async def index():
-        return FileResponse(STATIC / "index.html")
+        html = (STATIC / "index.html").read_text(encoding="utf-8")
+        for name in ("app.js", "style.css"):  # content hash in the URL, so an edited file is never served stale
+            digest = hashlib.sha256((STATIC / name).read_bytes()).hexdigest()[:8]
+            html = html.replace(f"/static/{name}?v=__V__", f"/static/{name}?v={digest}")
+        return HTMLResponse(html)
+
+    @app.get("/api/limits")
+    async def limits():
+        return {"lines": limit_lines()}
 
     @app.get("/api/health")
     async def health():
