@@ -1124,5 +1124,65 @@
         "sha256": "1bb5340e549511e111b31e5684872c949ad33d40ea5dba0ad8e7d90c62c7b3b9"
       }
     ]
+  },
+  "GSAP 3.15.1 (animation library, vendored in the deck)": {
+    "url": "https://gsap.com/",
+    "licence": "GreenSock Standard 'no charge' licence (https://gsap.com/standard-license)",
+    "version": "3.15.1",
+    "note": "Downloaded 2026-11-29 from the npm package `gsap`. Served locally; no CDN at runtime.",
+    "attribution": "",
+    "accessed": "2026-11-29",
+    "n_files": 2,
+    "total_bytes": 77708,
+    "files": [
+      {
+        "path": "presentation/vendor/gsap/DrawSVGPlugin.min.js",
+        "sha256": "e950c5fb54281dcc8b17212b6e5d2b1dc225c1f7e214192a804ca83a8a8ef2e6"
+      },
+      {
+        "path": "presentation/vendor/gsap/gsap.min.js",
+        "sha256": "3d1bea374ab1b703cc5c4105358eec63c4465efdc573931dc116e34a0a190c1b"
+      }
+    ]
+  },
+  "Archivo variable font 5.3.0 (deck headlines and text)": {
+    "url": "https://github.com/Omnibus-Type/Archivo",
+    "licence": "SIL OFL 1.1",
+    "version": "5.3.0 (@fontsource-variable/archivo)",
+    "note": "Downloaded 2026-11-29 via npm; self-hosted.",
+    "attribution": "",
+    "accessed": "2026-11-29",
+    "n_files": 1,
+    "total_bytes": 90104,
+    "files": [
+      {
+        "path": "presentation/vendor/fonts/archivo-latin-wdth-normal.woff2",
+        "sha256": "e3a28eade21a900c7155a247757f4b2834c07bb7ef07ad7efa55cebaac1e8f5e"
+      }
+    ]
+  },
+  "IBM Plex Mono 5.3.0 (deck tape and data type)": {
+    "url": "https://github.com/IBM/plex",
+    "licence": "SIL OFL 1.1",
+    "version": "5.3.0 (@fontsource/ibm-plex-mono)",
+    "note": "Downloaded 2026-11-29 via npm; self-hosted.",
+    "attribution": "",
+    "accessed": "2026-11-29",
+    "n_files": 3,
+    "total_bytes": 44504,
+    "files": [
+      {
+        "path": "presentation/vendor/fonts/ibm-plex-mono-latin-400-normal.woff2",
+        "sha256": "08949f728dc52d528e69b1667d15c89a5686a4ee9a296ff90983985f99c380f7"
+      },
+      {
+        "path": "presentation/vendor/fonts/ibm-plex-mono-latin-500-normal.woff2",
+        "sha256": "01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22"
+      },
+      {
+        "path": "presentation/vendor/fonts/ibm-plex-mono-latin-700-normal.woff2",
+        "sha256": "4f84d86cfd060f4ded334358ff8a4c81d4db2ed5addd568359d693f44a87765a"
+      }
+    ]
   }
 }

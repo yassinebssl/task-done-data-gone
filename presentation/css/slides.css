@@ -1,0 +1,53 @@
+/* The audit tape world. Paper, black ribbon, red ribbon. Red means "data gone" or a flagged step, and nothing else.
+   Minimum rendered text on the 1920 stage: 20 px. Display never above 96 px. */
+
+.slide .rail { position: absolute; left: var(--pad); top: var(--pad); bottom: 120px; width: var(--rail-w); padding: 28px 24px 24px;
+  background: var(--paper-2); display: flex; flex-direction: column; gap: 36px;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), 95% 100%, 90% calc(100% - 14px), 85% 100%, 80% calc(100% - 14px), 75% 100%, 70% calc(100% - 14px), 65% 100%, 60% calc(100% - 14px), 55% 100%, 50% calc(100% - 14px), 45% 100%, 40% calc(100% - 14px), 35% 100%, 30% calc(100% - 14px), 25% 100%, 20% calc(100% - 14px), 15% 100%, 10% calc(100% - 14px), 5% 100%, 0 calc(100% - 14px)); }
+.rail ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.rail li { position: relative; padding-left: 34px; font: 500 22px/1.15 var(--f-tape); letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.rail li::before { content: ""; position: absolute; left: 0; top: .12em; width: 20px; height: 20px; border: 2px solid var(--ink-3); background: transparent; }
+.rail li[data-state="done"] { color: var(--ink-2); }
+.rail li[data-state="done"]::before { border-color: var(--ink); background: var(--ink)
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10.5l4 4 8-9' fill='none' stroke='%23f2eee3' stroke-width='2.4' stroke-linecap='square'/%3E%3C/svg%3E") center/100% no-repeat; }
+.rail li[data-state="now"] { color: var(--ink); font-weight: 700; }
+.rail li[data-state="now"]::before { border-color: var(--red); background: var(--red); }
+.rail li[data-state="now"]::after { content: ""; position: absolute; left: 34px; right: 0; bottom: -8px; height: 3px; background: var(--ink); }
+.rail .ticks { margin-top: auto; display: flex; gap: 6px; align-items: flex-end; height: 40px; }
+.rail .ticks i { flex: 1; background: var(--ink-3); height: 12px; opacity: .55; }
+.rail .ticks i[data-state="done"] { height: 22px; background: var(--ink); opacity: 1; }
+.rail .ticks i[data-state="now"] { height: 40px; background: var(--red); opacity: 1; }
+
+.sheet { position: absolute; left: calc(var(--pad) + var(--rail-w) + var(--gap)); right: var(--pad); top: var(--pad); bottom: 120px; }
+.slide[data-rail="off"] .sheet { left: var(--pad); }
+
+.band { position: absolute; left: calc(var(--pad) + var(--rail-w) + var(--gap)); right: var(--pad); bottom: 40px; display: flex; gap: 40px;
+  font: 400 20px/1 var(--f-tape); color: var(--ink-3); border-top: 2px solid var(--rule); padding-top: 18px; }
+.slide[data-rail="off"] .band { left: var(--pad); }
+.band .course { margin-left: auto; }
+.band .count { color: var(--ink); font-weight: 500; }
+
+/* type */
+.t { font: 800 84px/1.02 var(--f-display); font-stretch: 74%; letter-spacing: -.012em; margin: 0; max-width: 1360px; text-wrap: balance; }
+.t em { font-style: normal; color: var(--red); }
+.lede { font: 450 38px/1.34 var(--f-display); font-stretch: 100%; color: var(--ink-2); max-width: 1080px; margin: 28px 0 0; text-wrap: pretty; }
+.tape, .num { font-family: var(--f-tape); font-variant-numeric: tabular-nums slashed-zero; }
+.small { font: 400 24px/1.35 var(--f-tape); color: var(--ink-2); }
+.red { color: var(--red); }
+.bridge { position: absolute; left: 0; right: 0; bottom: 0; font: 600 34px/1.25 var(--f-display); font-stretch: 82%; color: var(--ink); border-top: 3px solid var(--ink); padding-top: 18px; text-wrap: balance; }
+.bridge .num { font-weight: 700; }
+
+/* printed lines: a label, a dotted leader, a value (the adding-machine tape) */
+.line { display: flex; align-items: baseline; gap: 16px; font: 500 30px/1.5 var(--f-tape); }
+.line .lead { flex: 1; border-bottom: 3px dotted var(--ink-3); transform: translateY(-6px); }
+.line.debit { color: var(--red); }
+.line.total { border-top: 3px solid var(--ink); font-weight: 700; margin-top: 10px; padding-top: 12px; }
+
+/* the stamp: used once, on the climax */
+.stamp { display: inline-block; font: 800 72px/1 var(--f-display); font-stretch: 74%; text-transform: uppercase; color: var(--red);
+  border: 6px solid var(--red); padding: 8px 22px 10px; transform: rotate(-3deg); letter-spacing: .01em; }
+
+svg text { font-family: var(--f-tape); }
+.fb { display: none; }
+body.fallback .fb { display: block; }
+.badge-replay { display: inline-block; font: 700 22px/1 var(--f-tape); letter-spacing: .08em; padding: 8px 12px; border: 3px solid var(--ink); }
