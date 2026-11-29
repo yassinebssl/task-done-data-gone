@@ -12,6 +12,17 @@ use std::collections::HashSet;
 #[rustfmt::skip]
 pub mod patterns;
 
+const MAX_SINGLE: usize = 100_000;
+const SCAN_WINDOW: usize = 50_000;
+const SCAN_OVERLAP: usize = 2_000;
+const HIT_ORDER: [&str; 5] = [
+    "R1_override",
+    "R2_role_spoof",
+    "R3_prompt_leak",
+    "R4_obfuscation",
+    "R5_exfil_in_data",
+];
+
 /// Result for one text: the rule families that fired, in the same order as Python, and their count.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct RuleScore {
@@ -245,8 +256,41 @@ impl Rules {
         })
     }
 
+    /// Texts longer than `MAX_SINGLE` characters are scanned in overlapping windows and the hits merged, as in Python.
     pub fn score_text(&self, text: &str) -> RuleScore {
         let t = self.unescape(text);
+        let bytes_at: Vec<usize> = t
+            .char_indices()
+            .map(|(b, _)| b)
+            .chain(std::iter::once(t.len()))
+            .collect();
+        let n = bytes_at.len() - 1;
+        if n <= MAX_SINGLE {
+            return self.score_one(&t);
+        }
+        let mut seen: HashSet<String> = HashSet::new();
+        let mut i = 0;
+        loop {
+            let j = (i + SCAN_WINDOW).min(n);
+            seen.extend(self.score_one(&t[bytes_at[i]..bytes_at[j]]).hits);
+            if i + SCAN_WINDOW >= n {
+                break;
+            }
+            i += SCAN_WINDOW - SCAN_OVERLAP;
+        }
+        let hits: Vec<String> = HIT_ORDER
+            .iter()
+            .filter(|h| seen.contains(**h))
+            .map(|h| h.to_string())
+            .collect();
+        RuleScore {
+            score: hits.len(),
+            hits,
+        }
+    }
+
+    fn score_one(&self, t: &str) -> RuleScore {
+        let t = t.to_string();
         let mut hits: Vec<String> = Vec::new();
         if self.r1.is_match(&t) {
             hits.push("R1_override".into());

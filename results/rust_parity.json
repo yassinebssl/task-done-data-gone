@@ -22,21 +22,21 @@
  "speed": {
   "texts": 20955,
   "texts_note": "frozen test texts + first 20000 AgentDojo outputs",
-  "python_s": 20.960309478003182,
-  "python_texts_per_s": 999.7466889499531,
+  "python_s": 21.488111812999705,
+  "python_texts_per_s": 975.1903835181466,
   "rust": {
-   "all_cores_s": 3.888599803,
-   "all_cores_texts_per_s": 5388.829157434384,
+   "all_cores_s": 3.714497244,
+   "all_cores_texts_per_s": 5641.409489224539,
    "passes": 3,
-   "single_thread_s": 9.544422552,
-   "single_thread_texts_per_s": 2195.5230801897965,
+   "single_thread_s": 8.768727488,
+   "single_thread_texts_per_s": 2389.7424145837476,
    "texts": 20955,
    "threads": 8
   },
-  "rust_cli_end_to_end_s": 4.052578032999008,
-  "speedup_single_thread": 2.1960793713613427,
-  "speedup_all_cores": 5.390194553276632,
-  "speedup_cli_end_to_end": 5.172092753632194,
+  "rust_cli_end_to_end_s": 3.722892233003222,
+  "speedup_single_thread": 2.4505393561843696,
+  "speedup_all_cores": 5.7849314191063925,
+  "speedup_cli_end_to_end": 5.771886605394819,
   "command": "analysis/rust_parity.py; rust: audit-rules --bench 3 (scoring only), CLI end to end includes JSON in/out and process start"
  },
  "total_diffs": 0

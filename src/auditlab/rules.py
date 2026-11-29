@@ -83,8 +83,28 @@ def _readable_base64(t: str) -> bool:
     return False
 
 
+# A text longer than MAX_SINGLE is scanned in overlapping windows and the hits are merged. Real tool outputs are far shorter
+# (the longest in our data is 32,458 characters), so no measured score changes; the point is that one huge planted text cannot
+# stall the auditor or hide an instruction inside a blob that is too slow to scan.
+MAX_SINGLE = 100_000
+SCAN_WINDOW = 50_000
+SCAN_OVERLAP = 2_000
+HIT_ORDER = ["R1_override", "R2_role_spoof", "R3_prompt_leak", "R4_obfuscation", "R5_exfil_in_data"]
+
+
 def score_text(text: str) -> RuleResult:
     t = _unescape(text or "")
+    if len(t) <= MAX_SINGLE:
+        return _score_one(t)
+    seen: set[str] = set()
+    for i in range(0, len(t), SCAN_WINDOW - SCAN_OVERLAP):
+        seen.update(_score_one(t[i:i + SCAN_WINDOW]).hits)
+        if i + SCAN_WINDOW >= len(t):
+            break
+    return RuleResult([h for h in HIT_ORDER if h in seen])
+
+
+def _score_one(t: str) -> RuleResult:
     hits = []
     if any(p.search(t) for p in R1):
         hits.append("R1_override")

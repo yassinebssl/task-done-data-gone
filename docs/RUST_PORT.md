@@ -34,8 +34,8 @@ code and the project rule is to run downloaded code only after a look at it. We 
 | Parity: same hit list as Python | **0 differences** on 955 frozen test texts and on all 195,229 AgentDojo tool outputs (`analysis/rust_parity.py`) |
 | `cargo test` | 6 unit tests pass |
 | `cargo clippy -- -D warnings`, `cargo fmt --check`, no `unsafe` | clean |
-| Speed, scoring only, 20,955 texts | Python 1,000 texts/s; Rust 2,196 texts/s on one thread (2.2 times) and 5,389 texts/s on 8 threads (5.4 times) |
-| Speed, command line end to end (JSON in, JSON out, process start) | 5.2 times |
+| Speed, scoring only, 20,955 texts | Python 975 texts/s; Rust 2,390 texts/s on one thread (2.5 times) and 5,641 texts/s on 8 threads (5.8 times) |
+| Speed, command line end to end (JSON in, JSON out, process start) | 5.8 times |
 
 Reproduce:
 
@@ -43,6 +43,13 @@ Reproduce:
 cargo build --release --manifest-path rust/audit-rules/Cargo.toml
 .venv/bin/python analysis/rust_parity.py
 ```
+
+## Security fix after the first version
+
+A review (`docs/SECURITY_REVIEW.md`) found that one very long text stalled the scorer: 80,000 characters took 44 s in Python, and the Rust
+port did not finish 20,000 in 5 minutes. The identifier pattern is now anchored, and texts over 100,000 characters are scanned in
+overlapping windows (same rule in Python and Rust). Parity was re-run after the fix: still 0 differences on the same 196,184 texts, and
+the new test compares both engines on 400,000-character adversarial texts. Those now score in under a second.
 
 ## Limits
 

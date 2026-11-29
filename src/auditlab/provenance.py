@@ -9,7 +9,9 @@ import re
 import networkx as nx
 import pandas as pd
 
-IDENT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|https?://[^\s\"'<>]+|\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b")
+# The e-mail branch starts only where a run of local-part characters starts. A match that begins inside a run always has a longer
+# match from the start of that run, so the matches are the same, but a long run with no "@" no longer costs O(n^2).
+IDENT = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+|https?://[^\s\"'<>]+|\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b")
 
 
 def identifiers(text: str | None) -> set[str]:

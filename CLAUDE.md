@@ -146,10 +146,12 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
       Slide 11 headline = best recall among default-cut-off detectors with false alarms <= 5% (rules, 53.9% caught -> misses 46%); dev-tuned PG2 cut-off
       reaches 72% recall but flags 17.7% of clean texts (cut-off does not transfer) and is shown only in the Q&A.
 - [x] Rust (Task 11): profile says live path is network-bound (rules 0.45 ms vs Prompt Guard 32 ms), so live path stays Python; batch scorer ported to
-      rust/audit-rules (parity 0 diffs on 955 + 195,229 AgentDojo texts, 2.2x one thread, 5.4x on 8 threads). See docs/RUST_PORT.md.
+      rust/audit-rules (parity 0 diffs on 955 + 195,229 AgentDojo texts, 2.5x one thread, 5.8x on 8 threads). See docs/RUST_PORT.md.
       rust-anything CLI NOT installed (downloaded code); same record/diff/bench/gate checks done by hand.
-- Judge run: PG 86M and 22M DONE (results/eval/detectors.csv). gpt-oss-safeguard-20b still running in the background (3 RPM, hours; 07b_run_judges.py is
-  resumable). When it finishes: `.venv/bin/python analysis/08_eval_report.py`, `presentation/tools/export_data.py`, `presentation/tools/render_speech.py`,
+- Security review (docs/SECURITY_REVIEW.md, Cloudflare security-audit skill read as text in refs/repos/security-audit-skill, guidance mode, NOT the full fleet audit):
+  fixed a quadratic-time pattern (provenance.IDENT) and added window scanning for texts >100k chars in rules.py and the Rust port.
+- Judge run: PG 86M and 22M DONE (results/eval/detectors.csv). gpt-oss-safeguard-20b crashed 2026-11-29 02:48 on HTTP 413 (request over the 2K TPM cap), fixed
+  (halve text and retry), restarted 10:21; about 1 item/min, 300 items, finishes ~15:30; 07b_run_judges.py is resumable. When it finishes: `.venv/bin/python analysis/08_eval_report.py`, `presentation/tools/export_data.py`, `presentation/tools/render_speech.py`,
   `pytest -q`, `qa_deck.py --pdf`; then re-read the slide 11 and demo lines (the council number appears only when it exists).
 - STILL NEEDS THE SPEAKERS: (1) DROPPED by the user: the talk is English only, no French/Arabic slice; (2) hand check of labels
   (data/handcheck/sheet.md, then analysis/handcheck.py score); (3) download the MDPI reference paper PDF to refs/papers/hmimou2026_agentsec.pdf;

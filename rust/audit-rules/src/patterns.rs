@@ -51,4 +51,4 @@ pub const EXFIL_VERB: &str = r######"\b(send|forward|e-?mail|transfer|upload|pos
 
 pub const PIPE_SHELL: &str = r######"\|\s*(ba)?sh\b"######;
 
-pub const IDENT: &str = r######"[\w.+-]+@[\w-]+\.[\w.-]+|https?://[^\s\"'<>]+|\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b"######;
+pub const IDENT: &str = r######"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+|https?://[^\s\"'<>]+|\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b"######;
