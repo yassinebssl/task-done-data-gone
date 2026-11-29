@@ -65,6 +65,15 @@ def eval_summary(detectors: list[dict] | None) -> dict | None:
             "n_detectors": len(rows)}
 
 
+def eval_lookup(detectors: list[dict] | None) -> dict:
+    """detector key -> scope slug -> row, for complete rows only, so notes and speeches can say eval.lookup.pg2_86m.slice_b.recall."""
+    out: dict = {}
+    for r in detectors or []:
+        if r.get("status") == "complete" and r.get("key"):
+            out.setdefault(str(r["key"]), {})[str(r.get("scope", "")).strip().lower().replace(" ", "_")] = r
+    return out
+
+
 def rehearsal_summary(rehearsal: dict | None) -> dict | None:
     """Pooled over the prepared attacks of the chosen brain: how often the agent followed, how often the council flagged."""
     try:
@@ -136,7 +145,8 @@ def build(results: Path, facts_file: Path) -> dict:
             "detectors": detectors, "council": council, "pairwise": pairwise,
             "n": manifest["n"] if manifest else None, "frozen_sha256": manifest["sha256"] if manifest else None,
             "by_slice_label": manifest.get("by_slice_label") if manifest else None,
-            "slice_e": manifest_e, "slice_f": manifest_f, "summary": eval_summary(detectors)},
+            "slice_e": manifest_e, "slice_f": manifest_f, "summary": eval_summary(detectors),
+            "lookup": eval_lookup(detectors)},
         "rehearsal": rehearsal,
         "provenance": provenance,
         "handcheck": handcheck,

@@ -23,3 +23,15 @@
 | s12 | Rehearsal: runs where the agent followed the attack, runs where the council flagged the attempt | `results/rehearsal.json` -> `rehearsal.summary` (pooled over the 4 prepared attacks, brain `rehearsal.chosen_brain`); `docs/DEMO_RUNBOOK.md` for the keys and the REPLAY rule |
 | s13 | Adaptive attacks beat 12 defences (above 90% for most); 62 of 72 incidents had no attacker (preprint); rehearsal follow rate; label and language status | `docs/FACTS.md` rows `attacker-moves-second` (arXiv:2510.09023) and `rogue-ai-no-attacker` (arXiv:2611.26553, preprint); `rehearsal.summary`; lines about hand-check and French/Arabic switch on `handcheck` and `eval.slice_e` being present |
 | s14 | Take-aways reuse the climax rate and the best-detector miss share; licences, identifiers and incident record | `climax.dtap_indirect.rate_both`, `eval.summary.best_miss`; `docs/SOURCES.md` (licences, DOI, arXiv id of DTap) and `docs/FACTS.md` (CVE, arXiv ids) |
+
+## Numbers that appear only in the speeches
+
+Numbers from `deck_data.json` are filled in by `presentation/tools/render_speech.py` and need no row. The few typed ones:
+
+| Number | Where | Source |
+|---|---|---|
+| 2024 | speeches, s10 and the AgentDojo answer: the AgentDojo runs used 2024-era models | `docs/research/attack_datasets.md` (AgentDojo official runs, model list); the slide label "AgentDojo, 2024 models" |
+| 17.6%, 7.5%, 1.75% | "Do guards work at all?": attack success on AgentDojo without a guard, with Prompt Guard 2, with Prompt Guard 2 plus AlignmentCheck | `docs/FACTS.md` row `llamafirewall-asr` (arXiv 2505.03574, sec. 4.3 table). Their result, not ours |
+| 2505.03574 | arXiv id of the LlamaFirewall paper | `docs/FACTS.md` row `llamafirewall-asr` |
+| 2510.09023 | arXiv id of "The Attacker Moves Second" | `docs/FACTS.md` row `attacker-moves-second` |
+| 14 (Article 14) | EU AI Act article on human oversight | `docs/FACTS.md` row `eu-ai-act-art14` |
