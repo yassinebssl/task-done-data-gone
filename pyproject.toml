@@ -1,7 +1,32 @@
 [project]
 name = "auditlab"
 version = "2.0.0"
+description = "Task done, data gone: audit autonomous AI agents by their decision traces, tool calls and provenance, with a live demo."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Yassine Boussoualim" }, { name = "Anes Aissaoui" }]
 requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "httpx>=0.27",
+  "numpy>=1.26",
+  "pandas>=2.2",
+  "scikit-learn>=1.4",
+  "jsonschema>=4.21",
+  "networkx>=3.2",
+  "pyarrow>=15",
+]
+
+[project.optional-dependencies]
+# the local DeBERTa prompt-injection classifier (the demo falls back to rules + TF-IDF without it)
+classifier = ["onnxruntime>=1.17", "tokenizers>=0.15"]
+# rebuilding the analysis, figures, notebook and deck
+analysis = ["plotly>=5.20", "scipy>=1.12", "statsmodels>=0.14", "nbformat>=5.9", "pillow>=10"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Repository = "https://github.com/yassinebssl/task-done-data-gone"
 
 [tool.setuptools.packages.find]
 where = ["src"]

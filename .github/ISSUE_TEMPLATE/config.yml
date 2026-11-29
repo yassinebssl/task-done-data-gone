@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/yassinebssl/task-done-data-gone/discussions
+    about: Ask in Discussions first if you are not sure it is a bug.
+  - name: Report a vulnerability privately
+    url: https://github.com/yassinebssl/task-done-data-gone/security/advisories/new
+    about: Please do not open a public issue for a security problem.

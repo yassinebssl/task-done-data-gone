@@ -1,0 +1,27 @@
+name: Bug report
+description: Something in the demo, the analysis or the deck does not work
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact command or clicks. For the demo, say which brain (live model, simulated or a replay name).
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python version and OS
+      placeholder: "Python 3.12, Ubuntu 24.04"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or screenshot
+      description: Remove any API keys before pasting.
