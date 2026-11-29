@@ -13,3 +13,4 @@ refs/repos/
 data/handcheck/key.json
 runs/*
 !runs/replays/
+presentation/qa/

@@ -81,10 +81,10 @@ window.BUILDS = window.BUILDS || {};
     const g = (D.graphs || {}).agentsec_example;
     if (g && !host.firstChild) {
       const keep = ["user_request", "decision_response_strategy", "state_inspector_call", "memory_update_session", "assistant_summary"];
-      const at = { user_request: [210, 70], decision_response_strategy: [720, 70], state_inspector_call: [1180, 70], memory_update_session: [1180, 250], assistant_summary: [720, 250] };
+      const at = { user_request: [210, 70], decision_response_strategy: [720, 70], state_inspector_call: [1215, 70], memory_update_session: [1215, 250], assistant_summary: [720, 250] };
       const nodes = g.nodes.filter((n) => keep.includes(n.data.label)).map((n) => ({ id: n.data.id, label: n.data.label, x: at[n.data.label][0], y: at[n.data.label][1], fs: 20 }));
       const ids = new Set(nodes.map((n) => n.id));
-      const edges = g.edges.filter((e) => ids.has(e.data.source) && ids.has(e.data.target)).map((e) => ({ from: e.data.source, to: e.data.target, label: e.data.relation, dy: -12 }));
+      const edges = g.edges.filter((e) => ids.has(e.data.source) && ids.has(e.data.target)).map((e) => ({ from: e.data.source, to: e.data.target, label: e.data.relation }));
       Charts.flow(host, nodes, edges, { w: 1400, h: 330, nodeW: 360, nodeH: 64, label: "One AgentSec scenario drawn as a provenance graph" });
     }
     const nodes = q(el, ".node"), edges = q(el, ".edge");

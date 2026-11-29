@@ -105,7 +105,13 @@
       const g = mk("g", { class: "edge " + (e.kind || "") });
       g.append(mk("line", { x1: x1 + ux * gap, y1: y1 + uy * gap, x2: x2 - ux * (gap + 2), y2: y2 - uy * (gap + 2), stroke: red ? "var(--red)" : "var(--ink)",
         "stroke-width": 4, "stroke-dasharray": red ? "10 8" : "none", "marker-end": `url(#arr-${red ? "red" : "ink"})` }));
-      if (e.label) g.append(mk("text", { x: (x1 + x2) / 2 + (e.dx || 0), y: (y1 + y2) / 2 + (e.dy ?? -10), "text-anchor": "middle", "font-size": 20, fill: red ? "var(--red)" : "var(--ink-2)", "font-weight": red ? 700 : 400 }, e.label));
+      if (e.label) {
+        /* horizontal edge: label above the line, clear of the arrowhead; vertical edge: label beside it; diagonal: on the line with a paper halo */
+        const horiz = Math.abs(dy) < Math.abs(dx) * 0.3, vert = Math.abs(dx) < Math.abs(dy) * 0.3;
+        const lx = (x1 + x2) / 2 + (e.dx ?? (vert ? 18 : 0)), ly = (y1 + y2) / 2 + (e.dy ?? (horiz ? -26 : vert ? 6 : 6));
+        g.append(mk("text", { x: lx, y: ly, "text-anchor": vert && e.dx === undefined ? "start" : "middle", "font-size": 20, fill: red ? "var(--red)" : "var(--ink-2)",
+          "font-weight": red ? 700 : 400, stroke: "var(--paper)", "stroke-width": 8, "paint-order": "stroke", "stroke-linejoin": "round" }, e.label));
+      }
       s.append(g);
     });
     nodes.forEach((n) => {
