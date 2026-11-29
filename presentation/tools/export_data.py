@@ -54,15 +54,21 @@ def _sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+FPR_BUDGET = 0.05
+
+
 def eval_summary(detectors: list[dict] | None) -> dict | None:
-    """Derived from the detector rows (scope 'all', status complete), never typed: the best single detector by recall."""
+    """Derived from the detector rows (scope 'all', status complete), never typed: the best single detector by recall.
+    Only detectors at their default cut-off count (a cut-off tuned on dev is another operating point) and only those that wrongly
+    flag at most FPR_BUDGET of clean texts, so a detector cannot win by flagging everything."""
     rows = [r for r in (detectors or []) if r.get("scope") == "all" and r.get("status") == "complete" and isinstance(r.get("recall"), (int, float))
-            and not str(r.get("key", "")).startswith(("council", "vote"))]
+            and not str(r.get("key", "")).startswith(("council", "vote")) and not str(r.get("key", "")).endswith("_tuned")
+            and isinstance(r.get("fpr"), (int, float)) and r["fpr"] <= FPR_BUDGET]
     if not rows:
         return None
     best = max(rows, key=lambda r: r["recall"])
-    return {"best_detector": best["detector"], "best_key": best["key"], "best_recall": best["recall"], "best_miss": 1 - best["recall"],
-            "n_detectors": len(rows)}
+    return {"best_detector": best["detector"], "best_key": best["key"], "best_recall": best["recall"], "best_miss": 1 - best["recall"], "best_fpr": best["fpr"],
+            "fpr_budget": FPR_BUDGET, "n_detectors": len(rows)}
 
 
 def eval_lookup(detectors: list[dict] | None) -> dict:

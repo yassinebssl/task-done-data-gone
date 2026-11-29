@@ -210,7 +210,7 @@ window.BUILDS = window.BUILDS || {};
   BUILDS.s11 = (el, D, h) => {
     const tl = gsap.timeline({ paused: true });
     const det = (D.eval && D.eval.detectors) || [];
-    const all = det.filter((r) => r.scope === "all" && r.status === "complete" && typeof r.recall === "number").sort((a, b) => rank(a.key) - rank(b.key));
+    const all = det.filter((r) => r.scope === "all" && r.status === "complete" && typeof r.recall === "number" && !String(r.key).endsWith("_tuned")).sort((a, b) => rank(a.key) - rank(b.key));
     const caught = el.querySelector("#caught"), alarms = el.querySelector("#alarms"), ni = el.querySelector("#notinject");
     if (!caught.firstChild && all.length) {
       Charts.dotsCI(caught, all.map((r) => ({ label: r.detector, value: r.recall, lo: r.recall_lo, hi: r.recall_hi })),
@@ -219,7 +219,7 @@ window.BUILDS = window.BUILDS || {};
         { w: 620, rowH: 58, top: 24, min: 0, max: 0.1, ticks: [0, 0.05, 0.1], labelW: 60, label: "Share of clean texts each detector wrongly flagged, with 95% intervals" });
     }
     if (!ni.firstChild) {
-      det.filter((r) => r.scope === "slice D" && r.status === "complete" && typeof r.fpr === "number").sort((a, b) => rank(a.key) - rank(b.key)).forEach((r) => {
+      det.filter((r) => r.scope === "slice D" && r.status === "complete" && typeof r.fpr === "number" && !String(r.key).endsWith("_tuned")).sort((a, b) => rank(a.key) - rank(b.key)).forEach((r) => {
         const row = document.createElement("div"); row.className = "line";
         const a = document.createElement("span"); a.textContent = `${r.detector}, NotInject (${fmtInt(r.n)} clean texts)`;
         const l = document.createElement("i"); l.className = "lead";

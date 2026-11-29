@@ -6,8 +6,8 @@ a minute. The talk is English.
 
 | Who | Role | Slides | Time | Script |
 |---|---|---|---|---|
-| **Anes Aissaoui** | Opens, builds the evidence, plays the attacker in the demo | 1 to 9, part of 12 | 6:00 spoken | [anes.md](anes.md) |
-| **Yassine Boussoualim** | Lands the climax, drives the demo, closes | 1, 10 to 14 | 6:30 spoken | [yassine.md](yassine.md) |
+| **Anes Aissaoui** | Opens, builds the evidence, plays the attacker in the demo | 1 to 9, part of 12 | about 6:10 spoken (804 words) | [anes.md](anes.md) |
+| **Yassine Boussoualim** | Lands the climax, drives the demo, closes | 1, 10 to 14 | about 6:40 spoken (860 words) | [yassine.md](yassine.md) |
 
 The scripts are generated from `speech/templates/*.tmpl.md` by `.venv/bin/python presentation/tools/render_speech.py`, so every
 number follows `presentation/data/deck_data.json`. Edit a template, re-run the renderer, then `.venv/bin/pytest -q tests/deck/test_speech.py`.
@@ -64,6 +64,13 @@ Before each: `.venv/bin/python scripts/preflight.py` (and `--offline` for the Wi
 | 1 | | on | | | | | |
 | 2 | | on | | | | | |
 | 3 | | off | | | | | |
+
+## Machine run-through (2026-11-29)
+
+`.venv/bin/python presentation/tools/machine_runthrough.py` pressed the right arrow through all 39 build steps of the 14 slides in
+a real browser with the presenter window open: no script errors, notes filled in, 72.7 s in total. **This measures slide
+animation only (each step waits 1.35 s), not speech.** The speech length comes from the word counts: 1,664 words at 130 words a
+minute is 12:48, plus the demo's screen time. Only a human run with a clock tells you the real total.
 
 ## Still open (needs the two of you, not the deck)
 - Fill and check `data/evalset/translations_todo.csv` (French and Arabic), then the FR/AR slice appears.

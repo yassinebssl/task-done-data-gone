@@ -37,5 +37,5 @@ def test_licences_and_attribution_on_the_last_slide():
 def test_best_miss_in_deck_data_matches_detectors_csv():
     d = json.loads((ROOT / "presentation" / "data" / "deck_data.json").read_text())
     rows = [r for r in d["eval"]["detectors"] if r["scope"] == "all" and r["status"] == "complete"]
-    best = max(r["recall"] for r in rows if not r["key"].startswith(("council", "vote")))
+    best = max(r["recall"] for r in rows if not r["key"].startswith(("council", "vote")) and not r["key"].endswith("_tuned") and r["fpr"] <= 0.05)
     assert abs(d["eval"]["summary"]["best_miss"] - (1 - best)) < 1e-12

@@ -126,9 +126,11 @@ def test_slice_e_absent_is_null(results, facts):
 
 
 def test_eval_summary_is_best_single_detector_and_ignores_council():
-    rows = [{"detector": "Rules", "key": "rules", "scope": "all", "status": "complete", "recall": 0.54},
-            {"detector": "PG", "key": "pg2_86m", "scope": "all", "status": "complete", "recall": 0.27},
-            {"detector": "Council", "key": "council_vote", "scope": "all", "status": "complete", "recall": 0.9},
+    rows = [{"detector": "Rules", "key": "rules", "scope": "all", "status": "complete", "recall": 0.54, "fpr": 0.03},
+            {"detector": "PG", "key": "pg2_86m", "scope": "all", "status": "complete", "recall": 0.27, "fpr": 0.03},
+            {"detector": "PG tuned", "key": "pg2_86m_tuned", "scope": "all", "status": "complete", "recall": 0.72, "fpr": 0.03},
+            {"detector": "Flag all", "key": "flagall", "scope": "all", "status": "complete", "recall": 1.0, "fpr": 0.9},
+            {"detector": "Council", "key": "council_vote", "scope": "all", "status": "complete", "recall": 0.9, "fpr": 0.01},
             {"detector": "Safeguard", "key": "safeguard", "scope": "all", "status": "not run", "recall": None},
             {"detector": "Rules", "key": "rules", "scope": "slice A", "status": "complete", "recall": 0.99}]
     s = export_data.eval_summary(rows)

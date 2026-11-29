@@ -27,7 +27,7 @@ This is the climax. Same data as before: DTap, attacked runs that did not crash,
 
 ### s11 · can a detector catch it
 
-Next question: can a detector catch this? A detector reads a text and says attack or not. Two numbers matter: how many attacks it catches, and how many clean texts it wrongly flags. We tested two on 955 frozen texts. We froze that test set before running anything, so we could not tune the detectors on it. One is a set of rules we wrote ourselves. The other is Meta's Prompt Guard 2, a small model built for this job. The rules catch 54% of the attacks and Prompt Guard catches 27%. So even the best single detector still misses 46%. False alarms matter too. NotInject is clean text packed with trigger words. Prompt Guard flags 6.5% of those clean texts, the rules flag 2.1%. They also fail on different texts. On the agent-task texts Prompt Guard catches 0% and the rules catch 86%. So we let them vote, with a judge model that reads the flagged steps. A vote should miss less than either alone, but we have not measured that yet, so this slide only shows the single detectors. The intervals are on the chart. Now we attack a real agent.
+Next question: can a detector catch this? A detector reads a text and says attack or not. Two numbers matter: how many attacks it catches, and how many clean texts it wrongly flags. We tested 3 detectors on 955 frozen texts. We froze that test set before running anything, so we could not tune the detectors on it. One is a set of rules we wrote ourselves. The others are Meta's Prompt Guard 2, a small model built for this job, in two sizes. The rules catch 54% of the attacks and the larger Prompt Guard catches 27%. So even the best single detector, counting only those that wrongly flag at most 5% of clean texts, still misses 46%. False alarms matter too. NotInject is clean text packed with trigger words. Prompt Guard flags 6.5% of those clean texts, the rules flag 2.1%. They also fail on different texts. On the agent-task texts Prompt Guard catches 0% and the rules catch 86%. So we let them vote, with a judge model that reads the flagged steps. A vote should miss less than either alone, but we have not measured that yet, so this slide only shows the single detectors. The intervals are on the chart. Now we attack a real agent.
 
 ### s12 · demo, as the driver
 
@@ -54,6 +54,8 @@ Three things to keep. A finished task is not a safe run: 23% of attacked runs in
 **Why does the best detector miss so much?** We measured it, we did not explain it. Prompt Guard 2 catches 0% of the agent-task attacks and 49% of the tool-output attacks, so its result depends heavily on the kind of text. We did not test why. Source: `results/eval/detectors.csv`.
 
 **What is the false-alarm rate?** The rules wrongly flag 2.6% of clean texts, Prompt Guard 2 flags 3.4%, on 955 frozen test texts, each at its default cut-off. On NotInject alone it is 2.1% and 6.5%. Source: `results/eval/detectors.csv`.
+
+**Can't you just lower the Prompt Guard cut-off?** We tried. A cut-off picked on the dev split catches 72% of the attacks on the test set, but wrongly flags 17.7% of clean texts. The cut-off does not transfer, so we show the default one. Source: `results/eval/detectors.csv`.
 
 **Does the council beat a single detector?** We do not have that number yet. It needs every judge to finish on the same items, and the council table is not final. Until it is, we show the single detectors and call the vote a design, not a result. Source: `results/eval/README.md`.
 
