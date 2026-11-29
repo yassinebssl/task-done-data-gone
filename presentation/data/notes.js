@@ -87,7 +87,7 @@ window.NOTES = {
   "speaker": "Yassine",
   "block": "resolution",
   "minutes": 1.0,
-  "say": "Limits and ethics. Adaptive attackers beat published defences. Most real harm has no attacker. Our samples are small. Say what we did not check: label hand-check and French and Arabic if they are still open. Human oversight: guard mode, Article 14.",
+  "say": "Limits and ethics. Adaptive attackers beat published defences. Most real harm has no attacker. Our samples are small. Say what we did not check: the label hand-check, if it is still open. Human oversight: guard mode, Article 14.",
   "sources": "see SLIDE_SOURCES.md row s13"
  },
  "s14": {

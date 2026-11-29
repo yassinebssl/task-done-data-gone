@@ -151,7 +151,7 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
 - Judge run: PG 86M and 22M DONE (results/eval/detectors.csv). gpt-oss-safeguard-20b still running in the background (3 RPM, hours; 07b_run_judges.py is
   resumable). When it finishes: `.venv/bin/python analysis/08_eval_report.py`, `presentation/tools/export_data.py`, `presentation/tools/render_speech.py`,
   `pytest -q`, `qa_deck.py --pdf`; then re-read the slide 11 and demo lines (the council number appears only when it exists).
-- STILL NEEDS THE SPEAKERS: (1) fill/check data/evalset/translations_todo.csv (FR/AR) -> 07_build_evalset.py --freeze-e; (2) hand check of labels
+- STILL NEEDS THE SPEAKERS: (1) DROPPED by the user: the talk is English only, no French/Arabic slice; (2) hand check of labels
   (data/handcheck/sheet.md, then analysis/handcheck.py score); (3) download the MDPI reference paper PDF to refs/papers/hmimou2026_agentsec.pdf;
   (4) a human timed rehearsal x3 (one with Wi-Fi off) and fill the log in speech/README.md; (5) the presentation date; (6) rotate the API keys pasted in chat.
 - Uncommitted by design: results/eval/*, results/figures/eval_*, results/judge_runs.* (the judge run is still writing them).

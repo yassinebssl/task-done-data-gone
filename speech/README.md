@@ -73,7 +73,6 @@ animation only (each step waits 1.35 s), not speech.** The speech length comes f
 minute is 12:48, plus the demo's screen time. Only a human run with a clock tells you the real total.
 
 ## Still open (needs the two of you, not the deck)
-- Fill and check `data/evalset/translations_todo.csv` (French and Arabic), then the FR/AR slice appears.
 - Hand check of the success labels: fill your own copy of `data/handcheck/sheet.md`, then score it. Until then both scripts say the labels are automated.
 - Download the reference paper PDF (MDPI blocks scripts) to `refs/papers/hmimou2026_agentsec.pdf`.
 - A human timed rehearsal, and the presentation date.
