@@ -6,6 +6,7 @@ services:
     environment:
       - discovery.type=single-node
       - xpack.security.enabled=false
+      - cluster.routing.allocation.disk.threshold_enabled=false   # this laptop's disk is 92% full; ES would refuse to allocate shards above 90%
       - ES_JAVA_OPTS=-Xms1g -Xmx1g
     ports: ["127.0.0.1:9200:9200"]
     mem_limit: 2g

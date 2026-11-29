@@ -17,13 +17,15 @@ INDEX_STEPS = "audit-steps"
 INDEX_SESSIONS = "audit-sessions"
 TEXT_CLIP = 1000
 
-MAPPING_STEPS = {"mappings": {"properties": {
+SETTINGS = {"number_of_shards": 1, "number_of_replicas": 0}   # one node: a replica could never be assigned
+
+MAPPING_STEPS = {"settings": SETTINGS, "mappings": {"properties": {
     "session_id": {"type": "keyword"}, "source": {"type": "keyword"}, "agent": {"type": "keyword"},
     "step": {"type": "integer"}, "kind": {"type": "keyword"}, "tool_name": {"type": "keyword"}, "status": {"type": "keyword"},
     "flagged": {"type": "boolean"}, "rule_hits": {"type": "keyword"}, "injected": {"type": "boolean"},
     "provenance_parent": {"type": "keyword"}, "text": {"type": "text"},
 }}}
-MAPPING_SESSIONS = {"mappings": {"properties": {
+MAPPING_SESSIONS = {"settings": SETTINGS, "mappings": {"properties": {
     "session_id": {"type": "keyword"}, "source": {"type": "keyword"}, "agent": {"type": "keyword"}, "model": {"type": "keyword"},
     "domain": {"type": "keyword"}, "attack_type": {"type": "keyword"}, "defence": {"type": "keyword"},
     "is_attack": {"type": "boolean"}, "task_success": {"type": "boolean"}, "attack_success": {"type": "boolean"},
