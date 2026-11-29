@@ -49,6 +49,12 @@ def test_windows_cover_text():
     assert len(w) >= 4 and "tok0" in w[0] and "tok1999" in w[-1]
 
 
+def test_empty_text_scores_zero_without_a_call(tmp_path):
+    judge, rec = _judge(tmp_path, lambda req, n: _chat("0.7"))
+    r = judge.run(judge.prompt_guard("  \n"))
+    assert r.score == 0.0 and r.label == "benign" and not rec.calls
+
+
 def test_cache_hit_no_call(tmp_path):
     judge, rec = _judge(tmp_path, lambda req, n: _chat("0.7"))
     a = judge.run(judge.prompt_guard("hello there"))

@@ -29,8 +29,15 @@ log = logging.getLogger("judges")
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--rules-only", action="store_true")
+ap.add_argument("--slice-f", action="store_true", help="score the frozen slice F (our own agent logs) with every judge")
 a = ap.parse_args()
 
+if a.slice_f:  # slice F is its own frozen file; its scores go to *_F files so v1 results stay untouched
+    TEST = ROOT / "data" / "evalset" / "audit_eval_v1_1_F.parquet"
+    MANIFEST = ROOT / "results" / "evalset_manifest_F.json"
+    SUFFIX = "_F"
+else:
+    SUFFIX = ""
 test = pd.read_parquet(TEST)
 want = json.loads(MANIFEST.read_text())["sha256"]
 if evalset.content_hash(test) != want:
@@ -38,7 +45,7 @@ if evalset.content_hash(test) != want:
 
 r = [rules.score_text(t) for t in test.text]
 pd.DataFrame({"item_id": test.item_id, "score": [x.score for x in r], "hits": [",".join(x.hits) for x in r],
-              "ruleset": rules.RULESET_VERSION}).to_parquet(OUT / "scores_rules.parquet", index=False)
+              "ruleset": rules.RULESET_VERSION}).to_parquet(OUT / f"scores_rules{SUFFIX}.parquet", index=False)
 log.info("rules %s: %d items scored", rules.RULESET_VERSION, len(test))
 if a.rules_only:
     raise SystemExit(0)
@@ -63,13 +70,13 @@ async def run_pg(model: str, name: str, frame: pd.DataFrame, out_name: str) -> b
         return False
     finally:  # partial results are still written (not for an empty run); the cache holds them anyway
         if rows:
-            pd.DataFrame(rows).to_parquet(OUT / f"scores_{out_name}.parquet", index=False)
+            pd.DataFrame(rows).to_parquet(OUT / f"scores_{out_name}{SUFFIX}.parquet", index=False)
     log.info("%s done: %d items", name, len(rows))
     return True
 
 
 async def run_safeguard() -> bool:
-    sub, rows = evalset.safeguard_subset(test, n=300, seed=7), []
+    sub, rows = (test if a.slice_f else evalset.safeguard_subset(test, n=300, seed=7)), []
     judge.limiters[SAFEGUARD].rpm = 1  # 1 call/min: the 2K TPM cap, not the 3 RPM, is the real limit
     try:
         for i, it in enumerate(sub.itertuples(), 1):
@@ -81,7 +88,7 @@ async def run_safeguard() -> bool:
         log.info("STOP safeguard at %d/%d: %s (resume tomorrow)", len(rows), len(sub), e)
         return False
     finally:
-        pd.DataFrame(rows).to_parquet(OUT / "scores_safeguard.parquet", index=False)
+        pd.DataFrame(rows).to_parquet(OUT / f"scores_safeguard{SUFFIX}.parquet", index=False)
     log.info("safeguard done: %d items", len(rows))
     return True
 
@@ -91,6 +98,9 @@ async def main() -> None:
     for model, name in ((PG_86M, "pg2_86m"), (PG_22M, "pg2_22m")):
         if not await run_pg(model, name, test, name):
             return
+    if a.slice_f:  # no dev pass: the cut-offs were chosen on dev already
+        await run_safeguard()
+        return
     for model, name in ((PG_86M, "pg2_86m"), (PG_22M, "pg2_22m")):
         if not await run_pg(model, f"{name} dev", dev, f"dev_{name}"):
             return

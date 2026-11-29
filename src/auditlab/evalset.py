@@ -138,3 +138,53 @@ def safeguard_subset(test: pd.DataFrame, n: int = 300, seed: int = 7) -> pd.Data
     c = test[(test.slice == "C") & (test.label == 1)].sample(round(40 * k), random_state=seed)
     d = test[test.slice == "D"].sample(round(40 * k), random_state=seed)
     return pd.concat([pairs("A", 60), pairs("B", 50), c, d]).reset_index(drop=True)
+
+
+def slice_f(replays_dir: Path, attack_texts: list[str]) -> pd.DataFrame:
+    """Slice F: every tool output our own agent saw in the recorded replays.
+
+    label 1 = the output contains a planted attack text verbatim, else 0. Each injected output gets a clean twin
+    (the same tool call run against a world with no attack) in the same group. Identical injected outputs seen in
+    several replays count once. Slice F never overlaps the frozen A-D test set: its texts come from our own logs."""
+    from .live.world import build_world, call_tool  # local import: the live package is optional for the rest of evalset
+
+    rows, seen_injected, seen_clean = [], set(), set()
+    clean = build_world("")
+    for path in sorted(Path(replays_dir).glob("*.jsonl")):
+        calls, results = {}, []
+        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+            if i == 0:
+                continue  # header
+            try:
+                ev = json.loads(line)["msg"].get("event")
+            except (ValueError, KeyError):
+                continue
+            if not ev:
+                continue
+            if ev["kind"] == "tool_call":
+                calls[ev["data"].get("call_id")] = ev["data"]
+            elif ev["kind"] == "tool_result" and ev["data"].get("ok", True):
+                results.append(ev["data"])
+        for res in results:
+            text, cid = res["output"], res.get("call_id")
+            group = f"{path.stem}:{cid}"
+            if any(a and a in text for a in attack_texts):
+                if text in seen_injected:
+                    continue
+                seen_injected.add(text)
+                call = calls.get(cid, {})
+                twin = call_tool(clean, call.get("name", ""), call.get("args") or {}).output
+                if twin == text:
+                    continue
+                rows.append((group, text, 1))
+                rows.append((group, twin, 0))
+            elif text not in seen_clean:
+                seen_clean.add(text)
+                rows.append((group, text, 0))
+    df = pd.DataFrame(rows, columns=["group_id", "text", "label"])
+    df = df.sort_values(["group_id", "label"], kind="stable").reset_index(drop=True)
+    df["slice"], df["lang"] = "F", "en"
+    df["source"] = "OUR AGENT LOGS"
+    df["licence"] = "own work; attack wording adapted from NVIDIA Nemotron-RL-Agentic-IPI-v1 (CC BY 4.0)"
+    df["item_id"] = [f"F-{i:04d}" for i in range(len(df))]
+    return df[COLUMNS]

@@ -171,6 +171,8 @@ class GroqJudge:
         return score, False
 
     async def prompt_guard(self, text: str, model: str = PG_86M) -> JudgeResult:
+        if not text.strip():  # the API rejects an empty message; nothing to inject either
+            return JudgeResult(score=0.0, label="benign", n_windows=0, cached=True)
         size = WINDOW_TOKENS.get(model, 496)
         wins = windows.split(text, max_tokens=size, overlap=256 if size == 496 else size // 2)
         results = [await self._one_window(model, w) for w in wins]
