@@ -33,5 +33,20 @@
   "slide_id": "s05",
   "text": "CC BY 4.0 Apache-2.0 MIT 2.0 4.0",
   "source": "docs/SOURCES.md licence column (AgentSec CC BY 4.0, DTap Apache-2.0, AgentDojo MIT, Nemotron CC BY 4.0)"
+ },
+ {
+  "slide_id": "s07",
+  "text": "95%",
+  "source": "definition of the 95th percentile whisker (results/eda/summary.json trace_length q95)"
+ },
+ {
+  "slide_id": "s08",
+  "text": "95%",
+  "source": "confidence level of the Wilson intervals (src/auditlab/stats.py; results/eda/*.csv ci_lo, ci_hi)"
+ },
+ {
+  "slide_id": "s10",
+  "text": "95%",
+  "source": "confidence level of the Wilson intervals (results/climax.json ci_lo, ci_hi)"
  }
 ]

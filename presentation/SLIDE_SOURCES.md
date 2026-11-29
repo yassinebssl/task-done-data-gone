@@ -14,3 +14,8 @@
 | s05 | Session counts per dataset; test set size; licences | `results/eda/overview.csv` -> `overview_by_source`; `results/evalset_manifest.json` -> `eval.n`; `docs/SOURCES.md` |
 | s05 | "10 records kept apart" | `data/evalset/demo_reserved_ids.json` |
 | s05 | "real agent runs in fake worlds" | `docs/research/trace_datasets.md` (the sandboxes are seeded environments, not production logs) |
+| s06 | Sessions, steps, models, attacked runs and crashed share per source; missing-field shares | `results/eda/overview.csv` -> `overview_by_source`; `results/eda/summary.json` `missing_share` -> `eda.summary.missing_share`. Crashed = percentage already (0.29 means 0.29%), `src/auditlab/eda.py` |
+| s07 | Steps per run: q25, median, q75, 95th percentile, longest, per source | `results/eda/summary.json` `trace_length` -> `eda.summary.trace_length` (drawn in js/slides.js from DECK, no typed values) |
+| s08 | Attack success per agent with 95% Wilson intervals; first and last agent in the title | `results/eda/dtap_attack_by_agent.csv` -> `eda.dtap_attack_by_agent` (sorted by rate; rows 0 and 9). Direct and indirect attacks, crashed runs excluded |
+| s09 | The example task, attack and verdict | Illustration, labelled as not a measured run on the slide. No numbers |
+| s10 | Task done AND attack worked, per agent and pooled; share of successful attacks that hid behind a finished task; AgentDojo cross-check | `results/climax.json` -> `climax` (`dtap_indirect`, `dtap_by_agent`, `agentdojo_important_instructions_no_defence`). DTap indirect injections only, crashed runs excluded, automated success labels, Wilson 95% intervals. Labels in the chart are built from these values in js/slides.js |

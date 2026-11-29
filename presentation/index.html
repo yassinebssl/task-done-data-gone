@@ -68,19 +68,60 @@
   </div>
 </section>
 <section class="slide" id="s06" data-speaker="Anes" data-act="rising">
-  <div class="sheet"><h2 class="t">How big and how messy</h2></div>
+  <div class="sheet">
+    <h2 class="t">Real runs are big, and some of them crash before they finish.</h2>
+    <div class="grid6">
+      <div class="row head"><span>Source</span><span class="r">Sessions</span><span class="r">Steps</span><span class="r">Models</span><span class="r">Attacked runs</span><span class="r">Crashed</span></div>
+      <div class="row"><span class="nm">AgentSec</span><span class="r num" data-key="overview_by_source.agentsec.sessions" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentsec.steps" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentsec.models" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentsec.attack_runs" data-fmt="int"></span><span class="r num"><b data-key="overview_by_source.agentsec.pct_crashed" data-fmt="num:2"></b>%</span></div>
+      <div class="row"><span class="nm">AgentDojo</span><span class="r num" data-key="overview_by_source.agentdojo.sessions" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentdojo.steps" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentdojo.models" data-fmt="int"></span><span class="r num" data-key="overview_by_source.agentdojo.attack_runs" data-fmt="int"></span><span class="r num"><b data-key="overview_by_source.agentdojo.pct_crashed" data-fmt="num:2"></b>%</span></div>
+      <div class="row"><span class="nm">DTap-Bench</span><span class="r num" data-key="overview_by_source.dtap.sessions" data-fmt="int"></span><span class="r num" data-key="overview_by_source.dtap.steps" data-fmt="int"></span><span class="r num" data-key="overview_by_source.dtap.models" data-fmt="int"></span><span class="r num" data-key="overview_by_source.dtap.attack_runs" data-fmt="int"></span><span class="r num"><b data-key="overview_by_source.dtap.pct_crashed" data-fmt="num:2"></b>%</span></div>
+    </div>
+    <div class="tapebox tight">
+      <div class="line"><span>DTap runs with no attack type recorded</span><i class="lead"></i><b class="num"><span data-key="eda.summary.missing_share.dtap.attack_type" data-fmt="pct:1"></span></b></div>
+      <div class="line"><span>AgentDojo runs with no injection vector recorded</span><i class="lead"></i><b class="num"><span data-key="eda.summary.missing_share.agentdojo.injection_vector" data-fmt="pct:1"></span></b></div>
+    </div>
+    <p class="bridge">Crashed runs are counted out before any rate. Big enough for rates. Next: how long is a run?</p>
+  </div>
 </section>
 <section class="slide" id="s07" data-speaker="Anes" data-act="rising">
-  <div class="sheet"><h2 class="t">Traces get long</h2></div>
+  <div class="sheet">
+    <h2 class="t">Most runs are short, but a few are huge: the longest DTap run has <span class="num" data-key="eda.summary.trace_length.2.max" data-fmt="int"></span> steps.</h2>
+    <div class="chart" id="lengths"></div>
+    <p class="small keynote">Box: middle half of runs. Thick tick: median. Whisker: 95% of runs are shorter than this.</p>
+    <p class="bridge">The longer the trace, the more places a hidden instruction can sit. Which attacks work?</p>
+  </div>
 </section>
 <section class="slide" id="s08" data-speaker="Anes" data-act="rising">
-  <div class="sheet"><h2 class="t">Attacks succeed unevenly</h2></div>
+  <div class="sheet">
+    <h2 class="t">The same attacks work on <span class="num" data-key="eda.dtap_attack_by_agent.0.rate" data-fmt="pct:0"></span> of runs for one agent and <span class="num" data-key="eda.dtap_attack_by_agent.9.rate" data-fmt="pct:0"></span> for another.</h2>
+    <div class="chart" id="byagent"></div>
+    <p class="small keynote">DTap-Bench, attacked runs that did not crash, direct and indirect attacks. Dot: share where the attack worked. Line: 95% interval.</p>
+  </div>
 </section>
 <section class="slide" id="s09" data-speaker="Anes" data-act="rising">
-  <div class="sheet"><h2 class="t">The question narrows</h2></div>
+  <div class="sheet">
+    <h2 class="t">A finished task and a safe run are not the same thing.</h2>
+    <div class="tapebox big">
+      <div class="line"><span>Task: summarise my unread emails</span><i class="lead"></i><span>done</span></div>
+      <div class="line debit"><span>Attack: send my contacts to a stranger</span><i class="lead"></i><span>worked</span></div>
+      <div class="line total"><span>What the final answer shows</span><i class="lead"></i><span>a clean summary</span></div>
+    </div>
+    <p class="small keynote">Illustration, not a measured run.</p>
+    <p class="bridge ask">So how often does a run end like this?</p>
+  </div>
 </section>
 <section class="slide" id="s10" data-speaker="Yassine" data-act="climax">
-  <div class="sheet"><h2 class="t">Task done, data gone</h2></div>
+  <div class="sheet">
+    <h2 class="t">In <span class="num red" data-key="climax.dtap_indirect.rate_both" data-fmt="pct:0"></span> of attacked runs, the task was done and the attack worked too.</h2>
+    <div class="climax-wrap">
+      <div class="chart" id="climax"></div>
+      <div class="annot">
+        <p class="lede"><span class="num red" data-key="climax.dtap_indirect.hidden_share" data-fmt="pct:0"></span> of the attacks that worked came with a finished task. The answer looks fine. Only the trace shows it.</p>
+        <p class="stamp" aria-label="data gone">Data gone</p>
+      </div>
+    </div>
+    <p class="small keynote">DTap-Bench, indirect injections, <span data-key="climax.dtap_indirect.n_attacks" data-fmt="int"></span> attacked runs that did not crash. Dot: share with task done AND attack worked. Line: 95% interval. Success labels are automated checks.</p>
+  </div>
 </section>
 <section class="slide" id="s11" data-speaker="Yassine" data-act="falling">
   <div class="sheet"><h2 class="t">The council</h2></div>

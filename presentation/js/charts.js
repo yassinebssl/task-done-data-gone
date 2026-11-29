@@ -44,13 +44,35 @@
     });
     (o.refLines || []).forEach((r) => {
       s.append(mk("line", { class: "ref " + (r.cls || ""), x1: X(r.value), x2: X(r.value), y1: top - 28, y2: h - 30, stroke: r.cls === "red" ? "var(--red)" : "var(--ink)", "stroke-width": 3, "stroke-dasharray": "10 8" }));
-      s.append(mk("text", { class: "ref-label", x: X(r.value) + 8, y: top - 34, "font-size": 20, "font-weight": 700, fill: r.cls === "red" ? "var(--red)" : "var(--ink)" }, r.label));
+      s.append(mk("text", { class: "ref-label", x: X(r.value) + (r.side === "left" ? -8 : 8), y: top - 34, "text-anchor": r.side === "left" ? "end" : "start", "font-size": 20, "font-weight": 700, fill: r.cls === "red" ? "var(--red)" : "var(--ink)" }, r.label));
     });
     rows.forEach((r, k) => {
       const y = top + k * rowH + rowH / 2;
-      s.append(mk("text", { x: labelW - 18, y: y + 8, "text-anchor": "end", "font-size": 24, fill: "var(--ink)" }, r.label));
+      s.append(mk("text", { x: labelW - 18, y: y + 8, "text-anchor": "end", "font-size": o.labelFs || 24, fill: "var(--ink)" }, r.label));
       s.append(mk("line", { class: "ci", x1: X(r.lo), x2: X(r.hi), y1: y, y2: y, stroke: r.cls === "red" ? "var(--red)" : "var(--ink)", "stroke-width": 5 }));
       s.append(mk("circle", { class: "dot " + (r.cls || ""), cx: X(r.value), cy: y, r: 13, fill: r.cls === "red" ? "var(--red)" : "var(--ink)" }));
+    });
+    return s;
+  }
+
+  /* rows: [{label,q25,median,q75,q95,note}] in steps; box = q25..q75, tick = median, whisker to q95; opts: {w,h,max} */
+  function ranges(el, rows, o = {}) {
+    const w = o.w || 1360, rowH = o.rowH || 96, top = 24, h = o.h || top + rows.length * rowH + 60, labelW = o.labelW || 260, right = 380;
+    const max = o.max ?? Math.max(...rows.map((r) => r.q95)) * 1.05;
+    const X = (v) => labelW + (w - labelW - right) * (v / max);
+    const s = svg(el, w, h, o.label);
+    [0, 20, 40, 60, 80].filter((t) => t <= max).forEach((t) => {
+      s.append(mk("line", { x1: X(t), x2: X(t), y1: top, y2: h - 40, stroke: "var(--rule)", "stroke-width": 2 }));
+      s.append(mk("text", { x: X(t), y: h - 10, "text-anchor": "middle", "font-size": 20, fill: "var(--ink-3)" }, String(t)));
+    });
+    rows.forEach((r, k) => {
+      const y = top + k * rowH + rowH / 2;
+      s.append(mk("text", { x: labelW - 20, y: y + 8, "text-anchor": "end", "font-size": 26, "font-weight": 700, fill: "var(--ink)" }, r.label));
+      s.append(mk("line", { class: "whisker", x1: X(r.q25), x2: X(r.q95), y1: y, y2: y, stroke: "var(--ink)", "stroke-width": 4 }));
+      s.append(mk("line", { class: "whisker", x1: X(r.q95), x2: X(r.q95), y1: y - 14, y2: y + 14, stroke: "var(--ink)", "stroke-width": 4 }));
+      s.append(mk("rect", { class: "box", x: X(r.q25), y: y - 22, width: Math.max(3, X(r.q75) - X(r.q25)), height: 44, fill: "var(--paper)", stroke: "var(--ink)", "stroke-width": 4 }));
+      s.append(mk("line", { class: "med", x1: X(r.median), x2: X(r.median), y1: y - 22, y2: y + 22, stroke: "var(--ink)", "stroke-width": 8 }));
+      s.append(mk("text", { class: "note", x: w - right + 30, y: y + 8, "font-size": 24, fill: "var(--ink-2)" }, r.note || ""));
     });
     return s;
   }
@@ -96,5 +118,5 @@
     return s;
   }
 
-  window.Charts = { bars, dotsCI, line, flow };
+  window.Charts = { bars, dotsCI, ranges, line, flow };
 })();

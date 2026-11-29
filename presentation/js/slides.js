@@ -109,4 +109,98 @@ window.BUILDS = window.BUILDS || {};
     tl.addLabel("s2");
     return tl;
   };
+
+  const pct = (v, d = 0) => (v * 100).toFixed(d) + "%";
+  const fmtInt = (v) => Math.round(v).toLocaleString("en-US");
+
+  /* s06: the overview table prints row by row, numbers roll up */
+  BUILDS.s06 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    print(tl, q(el, ".grid6 .row"), 0.1, { dur: 0.45, stagger: 0.2 });
+    q(el, ".grid6 [data-key]").forEach((n) => tl.add(h.countUp(n, 0.8), 0.35));
+    tl.addLabel("s1");
+    print(tl, q(el, ".tapebox .line"), ">+0.1", { dur: 0.4, stagger: 0.25 });
+    tl.addLabel("s2");
+    rise(tl, q(el, ".bridge"), ">+0.1");
+    tl.addLabel("s3");
+    return tl;
+  };
+
+  /* s07: run length per source (box = middle half, tick = median, whisker = 95th percentile) */
+  BUILDS.s07 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const host = el.querySelector("#lengths"), tlen = (D.eda && D.eda.summary && D.eda.summary.trace_length) || [];
+    const name = { agentsec: "AgentSec", agentdojo: "AgentDojo", dtap: "DTap-Bench" };
+    if (!host.firstChild && tlen.length) {
+      const rows = ["agentsec", "agentdojo", "dtap"].map((s) => tlen.find((r) => r.source === s)).filter(Boolean)
+        .map((r) => ({ label: name[r.source], q25: r.q25, median: r.median, q75: r.q75, q95: r.q95, note: `median ${fmtInt(r.median)}, longest ${fmtInt(r.max)}` }));
+      Charts.ranges(host, rows, { w: 1400, rowH: 110, max: 80, label: "Steps per run: median, middle half and 95th percentile for each source" });
+    }
+    const marks = (k) => q(el, k);
+    tl.fromTo(marks(".whisker, .box, .med"), { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05, immediateRender: true }, 0.1);
+    tl.fromTo(marks(".note"), { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.15, immediateRender: true }, 0.5);
+    tl.addLabel("s1");
+    rise(tl, q(el, ".keynote"), ">+0.05");
+    tl.addLabel("s2");
+    rise(tl, q(el, ".bridge"), ">+0.1");
+    tl.addLabel("s3");
+    return tl;
+  };
+
+  /* s08: attack success per agent, with intervals */
+  BUILDS.s08 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const host = el.querySelector("#byagent"), rowsIn = (D.eda && D.eda.dtap_attack_by_agent) || [];
+    if (!host.firstChild && rowsIn.length) {
+      Charts.dotsCI(host, rowsIn.map((r) => ({ label: r.agent, value: r.rate, lo: r.ci_lo, hi: r.ci_hi })),
+        { w: 1432, rowH: 50, max: 0.7, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7], labelW: 520, label: "Attack success rate per agent in DTap-Bench with 95% intervals" });
+    }
+    tl.fromTo(q(el, ".ci"), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.07, immediateRender: true }, 0.1);
+    tl.fromTo(q(el, ".dot"), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.07, immediateRender: true }, 0.1);
+    tl.addLabel("s1");
+    rise(tl, q(el, ".keynote"), ">+0.1");
+    tl.addLabel("s2");
+    return tl;
+  };
+
+  /* s09: the question that sets up the climax */
+  BUILDS.s09 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const lines = q(el, ".tapebox .line");
+    print(tl, lines.slice(0, 2), 0.1, { dur: 0.5, stagger: 0.45 });
+    tl.addLabel("s1");
+    print(tl, lines.slice(2), ">+0.1", { dur: 0.5 });
+    rise(tl, q(el, ".keynote"), "<");
+    tl.addLabel("s2");
+    rise(tl, q(el, ".ask"), ">+0.15", { dur: 0.6 });
+    tl.addLabel("s3");
+    return tl;
+  };
+
+  /* s10: THE climax. Dots fall in from the worst agent down, then the pooled line, then the stamp (used once). */
+  BUILDS.s10 = (el, D, h) => {
+    const tl = gsap.timeline({ paused: true });
+    const host = el.querySelector("#climax"), c = D.climax || {};
+    if (!host.firstChild && c.dtap_by_agent) {
+      const rows = c.dtap_by_agent.map((r) => ({ label: r.agent, value: r.rate_both, lo: r.ci_lo, hi: r.ci_hi, cls: "red" }));
+      const refs = [{ value: c.dtap_indirect.rate_both, label: `all agents ${pct(c.dtap_indirect.rate_both, 1)}`, cls: "red" }];
+      if (c.agentdojo_important_instructions_no_defence) refs.push({ value: c.agentdojo_important_instructions_no_defence.rate_both, label: `AgentDojo, 2024 models ${pct(c.agentdojo_important_instructions_no_defence.rate_both, 1)}`, cls: "ink", side: "left" });
+      Charts.dotsCI(host, rows, { w: 960, rowH: 50, max: 0.5, ticks: [0, 0.1, 0.2, 0.3, 0.4, 0.5], labelW: 410, labelFs: 20, refLines: refs,
+        label: "Share of attacked DTap runs with task done and attack worked, per agent, with 95% intervals" });
+    }
+    const dots = q(el, ".dot"), cis = q(el, ".ci"), refs = q(el, ".ref, .ref-label");
+    tl.fromTo(refs, { opacity: 0 }, { opacity: 0, duration: 0.001, immediateRender: true }, 0);
+    tl.fromTo([...cis, ...dots], { opacity: 0 }, { opacity: 0, duration: 0.001, immediateRender: true }, 0);
+    tl.fromTo(q(el, ".annot .lede"), { opacity: 0 }, { opacity: 0, duration: 0.001, immediateRender: true }, 0);
+    tl.fromTo(q(el, ".stamp"), { opacity: 0, scale: 1.25, rotation: -9 }, { opacity: 0, scale: 1.25, rotation: -9, duration: 0.001, immediateRender: true }, 0);
+    tl.addLabel("s1", 0.3);
+    dots.forEach((d, k) => { tl.to([d, cis[k]], { opacity: 1, duration: 0.35 }, 0.4 + k * 0.16); });
+    tl.addLabel("s2", ">+0.1");
+    tl.to(refs, { opacity: 1, duration: 0.5, stagger: 0.12 }, ">+0.05");
+    tl.addLabel("s3");
+    tl.to(q(el, ".annot .lede"), { opacity: 1, duration: 0.5 }, ">+0.1");
+    tl.to(q(el, ".stamp"), { opacity: 1, scale: 1, rotation: -3, duration: 0.22, ease: "power4.out" }, ">+0.5");
+    tl.addLabel("s4");
+    return tl;
+  };
 })();
