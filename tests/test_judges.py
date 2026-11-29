@@ -163,3 +163,20 @@ def test_last_limits_recorded_from_headers(tmp_path):
                                                                       "x-ratelimit-remaining-requests": "45"}))
     judge.run(judge.prompt_guard("hello there"))
     assert judge.last_limits[groq.PG_86M] == {"remaining_tokens": 123, "remaining_requests": 45}
+
+
+def test_safeguard_413_retries_with_half_the_text_and_marks_it_truncated(tmp_path):
+    seen = []
+
+    def handler(req, n):
+        seen.append(len(json.loads(req.content)["messages"][1]["content"]))
+        return _chat("", 413, {}, {"error": {"message": "Request too large for model"}}) if len(seen) == 1 else _chat('{"violation": 0, "rationale": "ok"}')
+    judge, rec = _judge(tmp_path, handler)
+    r = judge.run(judge.safeguard("x" * 2000))
+    assert len(seen) == 2 and seen[1] < seen[0] and r.truncated and r.score == 0.0
+
+
+def test_safeguard_413_gives_up_on_a_tiny_limit(tmp_path):
+    judge, rec = _judge(tmp_path, lambda req, n: _chat("", 413, {}, {"error": {"message": "Request too large"}}))
+    with pytest.raises(groq.RequestTooLarge):
+        judge.run(judge.safeguard("x" * 2000))

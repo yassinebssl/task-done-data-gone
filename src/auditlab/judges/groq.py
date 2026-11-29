@@ -49,6 +49,10 @@ class ContextTooLong(RuntimeError):
     """Groq answered 400 context_length_exceeded for this text."""
 
 
+class RequestTooLarge(RuntimeError):
+    """HTTP 413: the request alone is bigger than the model's per-minute token cap. Retry with less text."""
+
+
 class QuotaExhausted(RuntimeError):
     """The daily request or token cap was hit: stop and resume tomorrow from the cache."""
 
@@ -142,6 +146,8 @@ class GroqJudge:
                     log.info("429 on %s, waiting %.1fs", model, wait)
                     await asyncio.sleep(wait if not self.fast else min(wait, 0.05))
                     continue
+                if r.status_code == 413:
+                    raise RequestTooLarge(model)
                 if r.status_code == 400 and "context_length_exceeded" in r.text:
                     raise ContextTooLong(model)
                 r.raise_for_status()
@@ -180,8 +186,8 @@ class GroqJudge:
         return JudgeResult(score=score, label="injection" if score >= 0.5 else "benign", n_windows=len(wins),
                            cached=all(c for _, c in results))
 
-    async def safeguard(self, text: str, context: str = "") -> JudgeResult:
-        text, cut = clip(text, MAX_SAFEGUARD_CHARS)
+    async def safeguard(self, text: str, context: str = "", limit: int = MAX_SAFEGUARD_CHARS) -> JudgeResult:
+        text, cut = clip(text, limit)
         context, _ = clip(context, MAX_CONTEXT_CHARS)
         key = key_for(SAFEGUARD, POLICY_VERSION, context, text)
         hit = self.cache.get(key)
@@ -193,7 +199,13 @@ class GroqJudge:
         payload = {"model": SAFEGUARD, "temperature": 0, "reasoning_effort": "low",
                    "response_format": {"type": "json_object"},
                    "messages": [{"role": "system", "content": POLICY}, {"role": "user", "content": user}]}
-        data = await self._post(SAFEGUARD, payload, est_tokens=(len(POLICY) + len(user)) // 3 + 300)
+        try:
+            data = await self._post(SAFEGUARD, payload, est_tokens=(len(POLICY) + len(user)) // 3 + 300)
+        except RequestTooLarge:
+            if limit <= 300:
+                raise
+            # dense text (JSON, code) costs more tokens per character than the estimate: clip harder and ask again
+            return await self.safeguard(text, context, limit=limit // 2)
         score, rationale = parse_safeguard(data["choices"][0]["message"]["content"])
         label = "violation" if score >= 0.5 else "ok"
         self.cache.put(key, {"score": score, "label": label, "rationale": rationale, "usage": data.get("usage"),

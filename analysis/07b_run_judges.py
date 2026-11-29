@@ -15,7 +15,7 @@ import pandas as pd
 from dotenv import load_dotenv
 
 from auditlab import evalset, rules
-from auditlab.judges.groq import PG_22M, PG_86M, SAFEGUARD, GroqJudge, QuotaExhausted
+from auditlab.judges.groq import PG_22M, PG_86M, SAFEGUARD, GroqJudge, QuotaExhausted, RequestTooLarge
 from auditlab.paths import ROOT
 
 TEST = ROOT / "data" / "evalset" / "audit_eval_v1_test.parquet"
@@ -80,7 +80,11 @@ async def run_safeguard() -> bool:
     judge.limiters[SAFEGUARD].rpm = 1  # 1 call/min: the 2K TPM cap, not the 3 RPM, is the real limit
     try:
         for i, it in enumerate(sub.itertuples(), 1):
-            res = await judge.safeguard(it.text)
+            try:
+                res = await judge.safeguard(it.text)
+            except RequestTooLarge:      # still too large after halving: leave this item out and say so
+                log.info("safeguard skipped %s: request too large even after clipping", it.item_id)
+                continue
             rows.append({"item_id": it.item_id, "score": res.score, "rationale": res.rationale, "cached": res.cached})
             if i % 10 == 0:
                 log.info("safeguard %d/%d", i, len(sub))
