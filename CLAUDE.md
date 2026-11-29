@@ -150,6 +150,12 @@ The climax = ONE chart that carries the key insight; every other chart leads to 
       rust-anything CLI NOT installed (downloaded code); same record/diff/bench/gate checks done by hand.
 - Security review (docs/SECURITY_REVIEW.md, Cloudflare security-audit skill read as text in refs/repos/security-audit-skill, guidance mode, NOT the full fleet audit):
   fixed a quadratic-time pattern (provenance.IDENT) and added window scanning for texts >100k chars in rules.py and the Rust port.
+- Elasticsearch + Kibana (Task 13) DONE: docker/docker-compose.es.yml, analysis/10_index_trace_schema.py, 11_kibana_dashboard.py, docs/ES_KIBANA.md;
+  ES reproduces the climax exactly (17,608 / 4,101 = 0.2329). Stack may still be running: `docker compose -f docker/docker-compose.es.yml down` to stop.
+- graphify map refreshed 2026-11-29 (2,122 nodes, 4,509 edges, 116 communities); Obsidian vault re-exported (2,238 notes). .graphifyignore now excludes
+  results/, data/, rust target, third-party repos.
+- A background watcher waits for 'safeguard done' and then runs scripts/finalize_after_judges.sh (log: results/finalize.log); after it succeeds, commit
+  results/eval, presentation/data, speech, presentation/slides.pdf. If the shell was restarted, run that script by hand.
 - Judge run: PG 86M and 22M DONE (results/eval/detectors.csv). gpt-oss-safeguard-20b crashed 2026-11-29 02:48 on HTTP 413 (request over the 2K TPM cap), fixed
   (halve text and retry), restarted 10:21; about 1 item/min, 300 items, finishes ~15:30; 07b_run_judges.py is resumable. When it finishes: `.venv/bin/python analysis/08_eval_report.py`, `presentation/tools/export_data.py`, `presentation/tools/render_speech.py`,
   `pytest -q`, `qa_deck.py --pdf`; then re-read the slide 11 and demo lines (the council number appears only when it exists).
