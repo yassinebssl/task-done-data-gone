@@ -113,5 +113,13 @@ def test_csv_numbers_are_numbers_and_blanks_are_null(results, facts):
     assert row["n"] == 955 and isinstance(row["n"], int) and row["recall"] == 0.5 and row["fpr"] is None
 
 
+def test_overview_by_source_and_graph(results, facts):
+    (results / "graphs").mkdir()
+    (results / "graphs" / "agentsec_success_tool_success.json").write_text(json.dumps({"nodes": [], "edges": []}))
+    d = export_data.build(results, facts)
+    assert d["overview_by_source"]["dtap"]["sessions"] == 65886
+    assert d["graphs"]["agentsec_example"] == {"nodes": [], "edges": []}
+
+
 def test_slice_e_absent_is_null(results, facts):
     assert export_data.build(results, facts)["eval"]["slice_e"] is None

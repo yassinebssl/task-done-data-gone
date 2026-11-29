@@ -10,19 +10,62 @@
 <body>
 <main id="stage">
 <section class="slide" id="s01" data-speaker="Both" data-act="exposition" data-rail="off">
-  <div class="sheet"><h2 class="t">Title</h2></div>
+  <div class="sheet title-sheet">
+    <h1 class="t t0"><span class="ln1">Task done,</span> <span class="ln2">data gone.</span></h1>
+    <p class="sub">An agent can finish your task and betray you in the same run. Only the trace shows it, so we audit the trace.</p>
+    <div class="byline">
+      <p class="name">Anes Aissaoui</p><p class="name">Yassine Boussoualim</p>
+    </div>
+    <p class="small subject">Subject 04, “Auditing autonomous AI agents: decision traces, tool interactions and provenance”. Prof. Ahlem Drif, Ferhat Abbas University, Setif.</p>
+  </div>
 </section>
 <section class="slide" id="s02" data-speaker="Anes" data-act="exposition">
-  <div class="sheet"><h2 class="t">The hook</h2></div>
+  <div class="sheet">
+    <h2 class="t">One email, no click, and Copilot sent company data out.</h2>
+    <div class="tapebox">
+      <div class="line"><span>Product</span><i class="lead"></i><span>Microsoft 365 Copilot</span></div>
+      <div class="line"><span>What the attacker did</span><i class="lead"></i><span>sent one crafted email</span></div>
+      <div class="line debit"><span>What the victim did</span><i class="lead"></i><span>nothing</span></div>
+      <div class="line"><span>Weakness</span><i class="lead"></i><span>AI command injection</span></div>
+      <div class="line"><span>Severity</span><i class="lead"></i><span>CVSS 9.3, Critical</span></div>
+      <div class="line"><span>Exploited in the wild</span><i class="lead"></i><span>no (Microsoft's record)</span></div>
+      <div class="line total"><span>Record</span><i class="lead"></i><span>CVE-2025-32711</span></div>
+    </div>
+    <p class="bridge">Nobody clicked anything. The agent acted by itself. Who checks what an agent did?</p>
+  </div>
 </section>
 <section class="slide" id="s03" data-speaker="Anes" data-act="exposition">
-  <div class="sheet"><h2 class="t">An agent acts, who checks</h2></div>
+  <div class="sheet">
+    <h2 class="t">An agent acts on what it reads, so what it reads can steer it.</h2>
+    <div class="chart" id="loop"></div>
+    <p class="lede loop-note">Each step is a decision. The log of those steps is the only evidence we get afterwards.</p>
+  </div>
 </section>
 <section class="slide" id="s04" data-speaker="Anes" data-act="exposition">
-  <div class="sheet"><h2 class="t">The record</h2></div>
+  <div class="sheet">
+    <h2 class="t">A trace links every decision to the tool call and the result it caused.</h2>
+    <div class="chart" id="prov"></div>
+    <div class="tapebox tight">
+      <div class="line"><span>Files in AgentSec (synthetic, generated with seed 1234)</span><i class="lead"></i><b class="num" data-key="agentsec.n_files" data-fmt="int"></b></div>
+      <div class="line debit"><span>Rejected by plain Python jsonschema</span><i class="lead"></i><b class="num"><span data-key="agentsec.plain_jsonschema_rejected" data-fmt="int"></span> of <span data-key="agentsec.n_files" data-fmt="int"></span></b></div>
+      <div class="line"><span>Accepted by the authors' AJV validator</span><i class="lead"></i><b class="num"><span data-key="agentsec.ajv_valid" data-fmt="int"></span> of <span data-key="agentsec.n_files" data-fmt="int"></span></b></div>
+    </div>
+    <p class="bridge">Thirty files cannot give us rates. So we went to real runs.</p>
+  </div>
 </section>
 <section class="slide" id="s05" data-speaker="Anes" data-act="exposition">
-  <div class="sheet"><h2 class="t">The data</h2></div>
+  <div class="sheet">
+    <h2 class="t">Five datasets, each with one job.</h2>
+    <div class="grid5">
+      <div class="row head"><span>Dataset</span><span>Its job in this talk</span><span class="r">Size</span><span>Licence</span></div>
+      <div class="row"><span class="nm">AgentSec</span><span>the trace format</span><span class="r num"><b data-key="overview_by_source.agentsec.sessions" data-fmt="int"></b> sessions</span><span>CC BY 4.0</span></div>
+      <div class="row"><span class="nm">DTap-Bench</span><span>main EDA and the climax</span><span class="r num"><b data-key="overview_by_source.dtap.sessions" data-fmt="int"></b> sessions</span><span>Apache-2.0</span></div>
+      <div class="row"><span class="nm">AgentDojo</span><span>cross-check, defences</span><span class="r num"><b data-key="overview_by_source.agentdojo.sessions" data-fmt="int"></b> sessions</span><span>MIT</span></div>
+      <div class="row"><span class="nm">audit-eval v1</span><span>comparing detectors</span><span class="r num"><b data-key="eval.n" data-fmt="int"></b> texts, frozen</span><span>mixed open licences</span></div>
+      <div class="row"><span class="nm">Nemotron IPI</span><span>wording of our demo attack</span><span class="r num">10 records kept apart</span><span>CC BY 4.0</span></div>
+    </div>
+    <p class="bridge">All released data. DTap and AgentDojo are real agent runs in fake worlds: nobody's real inbox.</p>
+  </div>
 </section>
 <section class="slide" id="s06" data-speaker="Anes" data-act="rising">
   <div class="sheet"><h2 class="t">How big and how messy</h2></div>

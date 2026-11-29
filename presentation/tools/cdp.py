@@ -11,7 +11,9 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import os
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -37,7 +39,7 @@ class Browser:
              "--no-first-run", "--no-default-browser-check", "--disable-background-networking", "--disable-sync",
              "--disable-component-update", "--disable-extensions", "--hide-scrollbars", "--mute-audio",
              "--force-device-scale-factor=1", "about:blank"],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)  # own process group: killed as one
         for _ in range(100):
             try:
                 pages = json.load(urllib.request.urlopen(f"http://127.0.0.1:{self.port}/json/list", timeout=1))
@@ -56,11 +58,14 @@ class Browser:
         if self.ws:
             await self.ws.close()
         if self.proc:
-            self.proc.terminate()
             try:
+                os.killpg(self.proc.pid, signal.SIGTERM)   # the whole tree; terminate() alone leaves renderers running
                 self.proc.wait(5)
-            except subprocess.TimeoutExpired:
-                self.proc.kill()
+            except (ProcessLookupError, subprocess.TimeoutExpired):
+                try:
+                    os.killpg(self.proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
         shutil.rmtree(self.profile, ignore_errors=True)
 
     async def send(self, method: str, **params):

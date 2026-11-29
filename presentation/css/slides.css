@@ -51,3 +51,31 @@ svg text { font-family: var(--f-tape); }
 .fb { display: none; }
 body.fallback .fb { display: block; }
 .badge-replay { display: inline-block; font: 700 22px/1 var(--f-tape); letter-spacing: .08em; padding: 8px 12px; border: 3px solid var(--ink); }
+
+/* ---- slide kit: tape boxes, chart hosts, tables ---- */
+.tapebox { margin-top: 44px; max-width: 1180px; display: grid; gap: 2px; }
+.tapebox.tight { margin-top: 26px; max-width: 1360px; }
+.tapebox .line { font-size: 30px; }
+.tapebox .line b { font-weight: 700; }
+.chart { margin-top: 28px; }
+.chart svg { display: block; max-width: 100%; height: auto; }
+.loop-note { position: absolute; left: 0; bottom: 78px; margin: 0; max-width: 1200px; font-size: 34px; }
+
+/* slide 1 */
+.title-sheet { display: grid; align-content: start; }
+.t0 { font-size: 168px; line-height: .94; max-width: none; margin-top: 70px; }
+.t0 .ln2 { color: var(--red); }
+.t0 span { display: inline-block; }
+.sub { font: 450 44px/1.28 var(--f-display); color: var(--ink); max-width: 1240px; margin: 56px 0 0; text-wrap: balance; }
+.byline { display: flex; gap: 64px; margin-top: 64px; border-top: 3px solid var(--ink); padding-top: 22px; max-width: 900px; }
+.byline .name { margin: 0; font: 700 34px/1 var(--f-tape); }
+.subject { max-width: 1300px; margin-top: 34px; }
+
+/* slide 5 table on the tape */
+.grid5 { margin-top: 40px; display: grid; max-width: 1432px; }
+.grid5 .row { display: grid; grid-template-columns: 330px 1fr 380px 300px; gap: 24px; align-items: baseline; font: 400 28px/1.3 var(--f-display);
+  padding: 15px 0; border-bottom: 2px dotted var(--ink-3); }
+.grid5 .row.head { font: 500 20px/1 var(--f-tape); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); border-bottom: 3px solid var(--ink); }
+.grid5 .nm { font: 700 30px/1.2 var(--f-tape); }
+.grid5 .r { text-align: right; font-family: var(--f-tape); }
+.grid5 .row span:last-child { font-family: var(--f-tape); font-size: 24px; color: var(--ink-2); }

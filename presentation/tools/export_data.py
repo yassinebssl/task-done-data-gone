@@ -91,10 +91,17 @@ def build(results: Path, facts_file: Path) -> dict:
     if rehearsal:
         rehearsal = {**{k: v for k, v in rehearsal.items() if k != "records"}, "n_records": len(rehearsal.get("records", []))}
     provenance = need("provenance_stats.csv", read_csv)
+    graphs = {}
+    g = results / "graphs" / "agentsec_success_tool_success.json"
+    if g.exists():
+        inputs["graphs/agentsec_success_tool_success.json"] = _sha(g)
+        graphs["agentsec_example"] = js(g)
     inputs["FACTS.md"] = _sha(Path(facts_file))
     git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     return {
         "overview": eda.get("overview"),
+        "overview_by_source": {r["source"]: r for r in eda["overview"]} if eda.get("overview") else None,
+        "graphs": graphs or None,
         "climax": climax,
         "eda": eda or None,
         "agentsec": agentsec,

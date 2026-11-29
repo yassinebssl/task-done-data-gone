@@ -154,12 +154,14 @@
     $$("#grid button").forEach((b, n) => b.setAttribute("aria-current", n === k ? "true" : "false"));
     document.title = ($(".t", slides[k]) || {}).textContent ? `${$(".t", slides[k]).textContent} · Task done, data gone` : "Task done, data gone";
     if (!rec.tl) { step = rec.labels.length; broadcast(); return; }
-    if (reduced || finished) { rec.tl.progress(1); step = rec.labels.length; }
+    if (PRINT || finished) { rec.tl.progress(1); step = rec.labels.length; }
+    else if (reduced) { step = 1; rec.tl.pause(rec.labels[0]); }          // reduced motion: same steps, no travel
     else { step = 1; rec.tl.pause(0); playTo(rec, rec.labels[0]); }
     if (location.hash !== `#/${k + 1}`) history.replaceState(null, "", `#/${k + 1}`);
     broadcast();
   }
   function playTo(rec, label) {
+    if (reduced) { rec.tl.pause(label); return; }
     const t = rec.tl.labels[label];
     const dur = Math.min(MAX_STEP, Math.max(0.01, t - rec.tl.time()));
     playing = true;

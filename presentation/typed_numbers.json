@@ -1,1 +1,37 @@
-[]
+[
+ {
+  "slide_id": "s01",
+  "text": "Subject 04",
+  "source": "course brief (refs/course): the professor's subject number"
+ },
+ {
+  "slide_id": "s02",
+  "text": "CVE-2025-32711",
+  "source": "docs/FACTS.md echoleak-cve (Microsoft MSRC CVRF API record, checked 2026-11-29)"
+ },
+ {
+  "slide_id": "s02",
+  "text": "9.3",
+  "source": "docs/FACTS.md echoleak-cve (CVSS 3.1 base score 9.3, MSRC)"
+ },
+ {
+  "slide_id": "s04",
+  "text": "1234",
+  "source": "AgentSec README: dataset_generator.py seed 1234 (CLAUDE.md, KEY FINDING)"
+ },
+ {
+  "slide_id": "s05",
+  "text": "10 records",
+  "source": "data/evalset/demo_reserved_ids.json (10 reserved Nemotron IPI ids); docs/SOURCES.md"
+ },
+ {
+  "slide_id": "s02",
+  "text": "Microsoft 365",
+  "source": "docs/FACTS.md echoleak-cve: the product's name"
+ },
+ {
+  "slide_id": "s05",
+  "text": "CC BY 4.0 Apache-2.0 MIT 2.0 4.0",
+  "source": "docs/SOURCES.md licence column (AgentSec CC BY 4.0, DTap Apache-2.0, AgentDojo MIT, Nemotron CC BY 4.0)"
+ }
+]

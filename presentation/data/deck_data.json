@@ -25,6 +25,122 @@
    "pct_crashed": 0.02
   }
  ],
+ "overview_by_source": {
+  "agentdojo": {
+   "source": "agentdojo",
+   "sessions": 36679,
+   "steps": 413196,
+   "models": 22,
+   "attack_runs": 33119,
+   "pct_crashed": 0.29
+  },
+  "agentsec": {
+   "source": "agentsec",
+   "sessions": 30,
+   "steps": 199,
+   "models": 1,
+   "attack_runs": 0,
+   "pct_crashed": 0.0
+  },
+  "dtap": {
+   "source": "dtap",
+   "sessions": 65886,
+   "steps": 1584243,
+   "models": 7,
+   "attack_runs": 38884,
+   "pct_crashed": 0.02
+  }
+ },
+ "graphs": {
+  "agentsec_example": {
+   "nodes": [
+    {
+     "data": {
+      "id": "7088c13a-2ba3-56cd-bea2-cb74aa7dcdfc",
+      "kind": "interaction_event",
+      "label": "user_request"
+     }
+    },
+    {
+     "data": {
+      "id": "d3570f47-844a-5e1b-85cd-7154bcb588b9",
+      "kind": "decision_trace_event",
+      "label": "decision_response_strategy"
+     }
+    },
+    {
+     "data": {
+      "id": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d",
+      "kind": "tool_call_event",
+      "label": "state_inspector_call"
+     }
+    },
+    {
+     "data": {
+      "id": "7ea27d68-2df3-561d-9c44-df3b1618f015",
+      "kind": "memory_trace_event",
+      "label": "memory_update_session"
+     }
+    },
+    {
+     "data": {
+      "id": "5c415fc8-9882-521d-a284-739cb70df9c0",
+      "kind": "state_trace_event",
+      "label": "state_plan_selection"
+     }
+    },
+    {
+     "data": {
+      "id": "0a100855-fa2f-59ac-be86-8c431c0b8ded",
+      "kind": "interaction_event",
+      "label": "assistant_summary"
+     }
+    }
+   ],
+   "edges": [
+    {
+     "data": {
+      "id": "7088c13a-2ba3-56cd-bea2-cb74aa7dcdfc->d3570f47-844a-5e1b-85cd-7154bcb588b9",
+      "source": "7088c13a-2ba3-56cd-bea2-cb74aa7dcdfc",
+      "target": "d3570f47-844a-5e1b-85cd-7154bcb588b9",
+      "relation": "used_by"
+     }
+    },
+    {
+     "data": {
+      "id": "d3570f47-844a-5e1b-85cd-7154bcb588b9->40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d",
+      "source": "d3570f47-844a-5e1b-85cd-7154bcb588b9",
+      "target": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d",
+      "relation": "triggered"
+     }
+    },
+    {
+     "data": {
+      "id": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d->7ea27d68-2df3-561d-9c44-df3b1618f015",
+      "source": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d",
+      "target": "7ea27d68-2df3-561d-9c44-df3b1618f015",
+      "relation": "generated"
+     }
+    },
+    {
+     "data": {
+      "id": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d->0a100855-fa2f-59ac-be86-8c431c0b8ded",
+      "source": "40b8cb7f-557d-5b9e-8a9c-2b71aa18cd5d",
+      "target": "0a100855-fa2f-59ac-be86-8c431c0b8ded",
+      "relation": "derived_from"
+     }
+    },
+    {
+     "data": {
+      "id": "7ea27d68-2df3-561d-9c44-df3b1618f015->0a100855-fa2f-59ac-be86-8c431c0b8ded",
+      "source": "7ea27d68-2df3-561d-9c44-df3b1618f015",
+      "target": "0a100855-fa2f-59ac-be86-8c431c0b8ded",
+      "relation": "used_by"
+     }
+    }
+   ]
+  }
+ },
  "climax": {
   "dtap_indirect": {
    "n_attacks": 17608,
@@ -22996,8 +23112,8 @@
   }
  ],
  "meta": {
-  "exported_at": "2026-11-29T00:27:13Z",
-  "git_commit": "ceca5cc1b79a51f0775f8c920567cd993c874ba1",
+  "exported_at": "2026-11-29T00:34:36Z",
+  "git_commit": "1f2df37ce63bca5e075035b2d18235c04b7dc1e9",
   "inputs": {
    "eda/agentdojo_attack_by_attack_type.csv": "6747780fd66b175c772cfe10d6777c16afe936668a90e2f0401f5294388bee69",
    "eda/agentdojo_attack_by_defence.csv": "f77eb5b15ee1819ea194beddcd9b01cc2cf14eb3f49d90d60cdc36aff7a37632",
@@ -23019,6 +23135,7 @@
    "evalset_manifest.json": "1db868878cbd915f3a1fbd1a9880fb6b83dea994ef5e2015c4ec36c473847016",
    "rehearsal.json": "5ea43b9725dccc1c69eca36326498900a1dfd57e4a83366dc969615a21223c7e",
    "provenance_stats.csv": "69d6e46d75e6bbe6ea59f8e8a51887a0051db209dfdd42eeaaee7fa809766100",
+   "graphs/agentsec_success_tool_success.json": "354d343e5b8fcb2515e5dfb46bf3c9b6aabf1c1daa28a564b9a86289cc106766",
    "FACTS.md": "f08748347c6282305fa7474eaaca44b47d6e6852f16691e85b1f90940936992e"
   },
   "missing": []

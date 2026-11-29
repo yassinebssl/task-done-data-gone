@@ -36,13 +36,30 @@ async def test_loads_from_file_with_no_error_and_all_slides():
         assert await b.js("document.querySelectorAll('.slide.on').length") == 1
 
 
-async def test_arrow_right_advances_and_left_goes_back():
+async def test_arrow_right_steps_through_builds_then_slides_and_left_goes_back():
+    import asyncio
     async with Browser(port=9342) as b:
         await open_deck(b)
-        await b.key("ArrowRight", vk=39)
+        await asyncio.sleep(2.0)                      # let the entrance finish
+        assert await b.js("JSON.stringify(window.deck.state)") == '{"i":0,"step":1,"n":14}'
+        await b.key("ArrowRight", vk=39)               # slide 1 has two build steps
+        await asyncio.sleep(1.5)
+        assert await b.js("JSON.stringify([window.deck.state.i, window.deck.state.step])") == "[0,2]"
+        await b.key("ArrowRight", vk=39)               # last step done: next slide
+        await asyncio.sleep(0.5)
         assert await b.js("window.deck.state.i") == 1
-        await b.key("ArrowLeft", vk=37)
-        assert await b.js("window.deck.state.i") == 0
+        await b.key("ArrowLeft", vk=37)                # back onto slide 1, shown finished
+        assert await b.js("JSON.stringify([window.deck.state.i, window.deck.state.step])") == "[0,2]"
+
+
+async def test_cdp_leaves_no_browser_process_behind():
+    import subprocess
+    async with Browser(port=9340) as b:
+        await b.goto("about:blank", settle=0.2)
+    import asyncio
+    await asyncio.sleep(1.0)
+    left = subprocess.run(["pgrep", "-f", "remote-debugging-port=9340"], capture_output=True, text=True).stdout.split()
+    assert left == []
 
 
 async def test_g_opens_index_with_every_slide_and_click_jumps():
@@ -99,3 +116,15 @@ async def test_data_key_fills_from_deck_data_with_format():
         await open_deck(b)
         await b.js("(() => { const p = document.createElement('p'); p.id='probe'; p.dataset.key='climax.dtap_indirect.rate_both'; p.dataset.fmt='pct:1'; document.body.append(p); window.deck.fill(); })()")
         assert await b.js("document.getElementById('probe').textContent") == "23.3%"
+
+
+async def test_charts_flow_draws_nodes_and_edges_and_dots_ci_one_dot_per_row():
+    async with Browser(port=9350) as b:
+        await open_deck(b)
+        r = await b.js("""(() => {
+          const host = document.createElement('div'); document.body.append(host);
+          Charts.flow(host, [{id:'a',label:'A',x:200,y:100},{id:'b',label:'B',x:600,y:100,kind:'flag'}], [{from:'a',to:'b',kind:'taint',label:'x'}]);
+          Charts.dotsCI(host, [{label:'m1',value:.2,lo:.1,hi:.3},{label:'m2',value:.4,lo:.3,hi:.5}], {});
+          return [host.querySelectorAll('.node').length, host.querySelectorAll('.edge').length, host.querySelectorAll('.dot').length, host.querySelectorAll('.ci').length];
+        })()""")
+        assert r == [2, 1, 2, 2]

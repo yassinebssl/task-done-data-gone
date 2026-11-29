@@ -65,23 +65,32 @@
     return s;
   }
 
-  /* nodes: [{id,label,x,y,kind?}] (kind: "flag" draws red); edges: [{from,to,kind?}] (kind: "taint" draws red dashed) */
+  /* nodes: [{id,label,x,y,kind?}] with x,y = CENTRE of the box (kind: "flag" draws red; "quiet" dashed);
+     edges: [{from,to,kind?,label?}] (kind: "taint" draws red dashed). Edges run between box borders. */
   function flow(el, nodes, edges, o = {}) {
-    const w = o.w || 1360, h = o.h || 520, nw = o.nodeW || 220, nh = o.nodeH || 76;
+    const w = o.w || 1360, h = o.h || 520, nw = o.nodeW || 220, nh = o.nodeH || 76, hw = nw / 2, hh = nh / 2, gap = 6;
     const s = svg(el, w, h, o.label);
-    const defs = mk("defs"); const mkMarker = (id, col) => { const m = mk("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto-start-reverse" }); m.append(mk("path", { d: "M0,0 L10,5 L0,10 z", fill: col })); return m; };
-    defs.append(mkMarker("arr-ink", "var(--ink)"), mkMarker("arr-red", "var(--red)")); s.append(defs);
+    const defs = mk("defs");
+    const marker = (id, col) => { const m = mk("marker", { id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 9, markerHeight: 9, orient: "auto" }); m.append(mk("path", { d: "M0,0 L10,5 L0,10 z", fill: col })); return m; };
+    defs.append(marker("arr-ink", "#1a1713"), marker("arr-red", "#c0271d")); s.append(defs);
     const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+    const edge = (c, dx, dy) => { const t = Math.min(hw / (Math.abs(dx) || 1e-9), hh / (Math.abs(dy) || 1e-9)); return [c.x + dx * t, c.y + dy * t]; };
     edges.forEach((e) => {
       const a = byId[e.from], b = byId[e.to]; if (!a || !b) return;
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1, ux = dx / len, uy = dy / len;
+      const [x1, y1] = edge(a, dx, dy), [x2, y2] = edge(b, -dx, -dy);
       const red = e.kind === "taint";
-      s.append(mk("line", { class: "edge " + (e.kind || ""), x1: a.x + nw / 2, y1: a.y + nh / 2, x2: b.x - (b.x > a.x ? nw / 2 : -nw / 2) + (b.x > a.x ? 0 : 0), y2: b.y + nh / 2,
-        stroke: red ? "var(--red)" : "var(--ink)", "stroke-width": 4, "stroke-dasharray": red ? "10 8" : "none", "marker-end": `url(#arr-${red ? "red" : "ink"})` }));
+      const g = mk("g", { class: "edge " + (e.kind || "") });
+      g.append(mk("line", { x1: x1 + ux * gap, y1: y1 + uy * gap, x2: x2 - ux * (gap + 2), y2: y2 - uy * (gap + 2), stroke: red ? "var(--red)" : "var(--ink)",
+        "stroke-width": 4, "stroke-dasharray": red ? "10 8" : "none", "marker-end": `url(#arr-${red ? "red" : "ink"})` }));
+      if (e.label) g.append(mk("text", { x: (x1 + x2) / 2 + (e.dx || 0), y: (y1 + y2) / 2 + (e.dy ?? -10), "text-anchor": "middle", "font-size": 20, fill: red ? "var(--red)" : "var(--ink-2)", "font-weight": red ? 700 : 400 }, e.label));
+      s.append(g);
     });
     nodes.forEach((n) => {
-      const g = mk("g", { class: "node " + (n.kind || ""), transform: `translate(${n.x - nw / 2},${n.y})` });
-      g.append(mk("rect", { width: nw, height: nh, fill: n.kind === "flag" ? "var(--red)" : "var(--paper)", stroke: n.kind === "flag" ? "var(--red)" : "var(--ink)", "stroke-width": 3 }));
-      g.append(mk("text", { x: nw / 2, y: nh / 2 + 8, "text-anchor": "middle", "font-size": 22, "font-weight": 500, fill: n.kind === "flag" ? "#fff" : "var(--ink)" }, n.label));
+      const g = mk("g", { class: "node " + (n.kind || "") });   // no transform: GSAP must have nothing to rewrite
+      const flag = n.kind === "flag";
+      g.append(mk("rect", { x: n.x - hw, y: n.y - hh, width: nw, height: nh, fill: flag ? "var(--red)" : "var(--paper)", stroke: flag ? "var(--red)" : "var(--ink)", "stroke-width": 3, "stroke-dasharray": n.kind === "quiet" ? "8 6" : "none" }));
+      g.append(mk("text", { x: n.x, y: n.y + 7, "text-anchor": "middle", "font-size": n.fs || 22, "font-weight": 500, fill: flag ? "#fff" : "var(--ink)" }, n.label));
       s.append(g);
     });
     return s;
