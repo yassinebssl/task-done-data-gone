@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presenter · Task done, data gone</title>
+<link rel="stylesheet" href="css/deck.css">
+<link rel="stylesheet" href="css/presenter.css">
+</head>
+<body class="presenter">
+  <header class="bar">
+    <div class="clock" id="clock" data-state="ok" aria-live="off">00:00</div>
+    <div class="blockinfo"><span id="blockname">Not started</span><span id="blockleft" class="mono"></span></div>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <div class="ctl">
+      <button type="button" id="b-prev">Back</button>
+      <button type="button" id="b-next">Next</button>
+      <button type="button" id="b-start">Start</button>
+      <button type="button" id="b-reset">Reset</button>
+    </div>
+  </header>
+  <main class="stage2">
+    <section class="views">
+      <div class="view now"><iframe id="f-now" title="Current slide" tabindex="-1"></iframe></div>
+      <div class="view next"><span class="lab">Next</span><iframe id="f-next" title="Next slide" tabindex="-1"></iframe></div>
+    </section>
+    <section class="notes">
+      <p class="meta" id="meta">Waiting for the deck. Open it, then press P there.</p>
+      <h1 id="now-title"></h1>
+      <p id="say"></p>
+      <p class="src" id="src"></p>
+    </section>
+  </main>
+  <script src="data/deck_data.js"></script>
+  <script src="data/notes.js"></script>
+  <script src="js/timer.js"></script>
+  <script src="js/presenter.js"></script>
+</body>
+</html>

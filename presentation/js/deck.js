@@ -15,6 +15,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const params = new URLSearchParams(location.search);
   const PRINT = params.has("print");
+  const EMBED = params.has("embed");   // presenter previews: slide only, shown finished, silent
   const reduced = PRINT || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HAS_GSAP = typeof window.gsap !== "undefined";
   if (HAS_GSAP) {
@@ -32,7 +33,8 @@
   const N = slides.length;
   const tls = new Map();
   let i = -1, step = 0, playing = false;
-  const chan = "BroadcastChannel" in window ? new BroadcastChannel("deck") : null;
+  const chan = !EMBED && "BroadcastChannel" in window ? new BroadcastChannel("deck") : null;
+  let presenterWin = null;
 
   /* ---------- numbers from deck_data ---------- */
   function resolve(key) {
@@ -140,10 +142,17 @@
     return rec;
   }
 
+  function titles() { const t = {}; slides.forEach((s) => { t[s.id] = ($(".t", s) || {}).textContent || s.id; }); return t; }
+  /* one message goes two ways: BroadcastChannel (any presenter window) and postMessage (the popup we opened; both work from file://) */
+  function emit(msg) {
+    if (chan) chan.postMessage(msg);
+    if (presenterWin && !presenterWin.closed) presenterWin.postMessage({ deck: true, ...msg }, "*");
+  }
   function broadcast() {
-    if (!chan) return;
+    if (EMBED) return;
     const rec = timeline(i);
-    chan.postMessage({ type: "state", i, step, steps: rec.labels.length, n: N, id: slides[i].id });
+    emit({ type: "titles", titles: titles() });
+    emit({ type: "state", i, step, steps: rec.labels.length, n: N, id: slides[i].id });
   }
 
   function show(k, finished) {
@@ -208,7 +217,7 @@
     nt.textContent = "";
     const meta = document.createElement("div"); meta.className = "meta";
     meta.textContent = n ? `${SPEAKERS[n.speaker] || n.speaker} · ${n.minutes} min` : slides[i].id;
-    const say = document.createElement("div"); say.textContent = n ? n.say : "No notes for this slide yet.";
+    const say = document.createElement("div"); say.textContent = n ? (window.TalkText ? TalkText.fill(n.say, window.DECK) : n.say) : "No notes for this slide yet.";
     nt.append(meta, say);
   }
   const toggle = (c) => { document.body.classList.toggle(c); if (c === "notes") paintNotes(); };
@@ -216,6 +225,7 @@
   function openPresenter() {
     const w = window.open("presenter.html", "deck-presenter", "width=1280,height=800");
     if (!w) document.body.classList.add("notes"), paintNotes();   // popup blocked: the notes strip is the fallback
+    else presenterWin = w;
   }
 
   /* ---------- keys ---------- */
@@ -232,26 +242,30 @@
     else if (k === "n" || k === "N") toggle("notes");
     else if (k === "f" || k === "F") toggle("fallback");
     else if (k === "p" || k === "P") openPresenter();
+    else if (k === "t" || k === "T") emit({ type: "timer", action: "reset" });
     else if (k === "Escape") document.body.classList.remove("black", "grid", "notes");
   });
-  if (chan) chan.onmessage = (ev) => {
-    const m = ev.data || {};
+  function onMessage(m) {
+    if (EMBED || !m) return;
     if (m.type === "hello") broadcast();
     else if (m.type === "next") next();
     else if (m.type === "prev") prev();
     else if (m.type === "go") go(m.i, !!m.finished);
-  };
+  }
+  if (chan) chan.onmessage = (ev) => onMessage(ev.data);
+  addEventListener("message", (e) => { if (e.data && e.data.deck && e.source && e.source === presenterWin) onMessage(e.data); });
   addEventListener("resize", fit);
-  addEventListener("hashchange", () => { const k = parseInt((location.hash.match(/#\/(\d+)/) || [])[1], 10) - 1; if (k >= 0 && k < N && k !== i) show(k, false); });
+  addEventListener("hashchange", () => { const k = parseInt((location.hash.match(/#\/(\d+)/) || [])[1], 10) - 1; if (k >= 0 && k < N && k !== i) show(k, EMBED); });
 
   /* ---------- start ---------- */
   function start() {
     if (PRINT) { document.body.classList.add("print"); document.documentElement.classList.add("print"); }
+    if (EMBED) document.body.classList.add("embed");
     fill(); buildBands(); buildRails(); buildGrid(); fit();
     window.deck = { fill, countUp, go, next, prev, resolve, format, get state() { return { i, step, n: N }; }, ready: true };
     if (PRINT) { slides.forEach((s, k) => { s.classList.add("on"); const rec = timeline(k); rec.tl && rec.tl.progress(1); }); paintRails(0); return; }
     const k0 = parseInt((location.hash.match(/#\/(\d+)/) || [])[1], 10) - 1;
-    show(k0 >= 0 && k0 < N ? k0 : 0, false);
+    show(k0 >= 0 && k0 < N ? k0 : 0, EMBED);
   }
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(start);
 })();

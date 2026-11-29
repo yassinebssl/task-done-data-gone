@@ -68,3 +68,5 @@ html.print, html.print body { overflow: visible; height: auto; background: #fff;
 body.print #stage { position: static; transform: none !important; width: auto; height: auto; overflow: visible; }
 body.print .slide { display: block; position: relative; width: 1920px; height: 1080px; break-after: page; page-break-after: always; overflow: hidden; }
 body.print #grid, body.print #black, body.print #notes { display: none !important; }
+
+body.embed #grid, body.embed #black, body.embed #notes { display: none !important; }

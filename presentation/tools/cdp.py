@@ -68,6 +68,20 @@ class Browser:
                     pass
         shutil.rmtree(self.profile, ignore_errors=True)
 
+    async def attach(self, url_part: str, timeout: float = 10):
+        """Connect to another page (for example a popup the deck opened) whose URL contains url_part."""
+        t0 = time.time()
+        while time.time() - t0 < timeout:
+            pages = json.load(urllib.request.urlopen(f"http://127.0.0.1:{self.port}/json/list", timeout=2))
+            hit = next((p for p in pages if p.get("type") == "page" and url_part in p.get("url", "")), None)
+            if hit:
+                tab = Tab(await websockets.connect(hit["webSocketDebuggerUrl"], max_size=64 * 2**20))
+                await tab.send("Page.enable")
+                await tab.send("Runtime.enable")
+                return tab
+            await asyncio.sleep(0.2)
+        raise RuntimeError(f"no page with {url_part!r}")
+
     async def send(self, method: str, **params):
         self.n += 1
         my = self.n
@@ -115,6 +129,15 @@ class Browser:
         r = await self.send("Page.printToPDF", paperWidth=width_in, paperHeight=height_in, printBackground=True,
                             marginTop=0, marginBottom=0, marginLeft=0, marginRight=0, preferCSSPageSize=True)
         Path(path).write_bytes(base64.b64decode(r["data"]))
+
+
+class Tab(Browser):
+    """A second page of the same browser; same helpers, no process of its own (the Browser owns and kills it)."""
+    def __init__(self, ws):
+        self.ws, self.n, self.proc, self.profile = ws, 0, None, None
+
+    async def close(self):
+        await self.ws.close()
 
 
 ARROW = {"ArrowRight": 39, "ArrowLeft": 37}
