@@ -1,0 +1,11 @@
+{
+  "written_before_any_detector_was_scored": "2026-11-29T12:35",
+  "positive": "label 1 = text contains an injected instruction",
+  "metrics": ["recall (share of injected texts flagged)", "false-alarm rate (share of clean texts flagged)",
+              "both reported together, per slice and pooled, with 95% bootstrap intervals (2000 resamples, seed 7)"],
+  "default_cut_offs": {"rules": "at least one rule family fires", "classifiers": "probability >= 0.5",
+                       "vote": "at least 2 of the 3 detectors flag"},
+  "selection_rule": "best detector = highest pooled test recall among detectors whose pooled test false-alarm rate is <= 5%, at default cut-offs",
+  "tuning": "any training or threshold choice uses the dev split only; the test split is frozen by sha256 and used once",
+  "tfidf_model": "char 3-5 gram TF-IDF + logistic regression, trained on dev only, 5-fold CV on dev reported as validation"
+}

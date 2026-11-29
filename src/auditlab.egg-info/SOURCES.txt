@@ -1,5 +1,8 @@
 pyproject.toml
 src/auditlab/__init__.py
+src/auditlab/agentsec.py
+src/auditlab/paths.py
+src/auditlab/stats.py
 src/auditlab.egg-info/PKG-INFO
 src/auditlab.egg-info/SOURCES.txt
 src/auditlab.egg-info/dependency_links.txt

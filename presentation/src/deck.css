@@ -1,0 +1,158 @@
+/* Flight-recorder brand: the agent's trace is a flight recorder, the talk is the investigation. Real recorders are
+   painted international orange (#ff4f00) with black lettering: so a near-black housing frames a cool white sheet,
+   international orange marks the attacker and the leak only, deep green marks what was blocked or kept safe. One signature: the investigator's handwritten note and circle. */
+@font-face { font-family: "Big Shoulders"; src: url("../vendor/fonts/BigShoulders-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Big Shoulders"; src: url("../vendor/fonts/BigShoulders-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/BricolageGrotesque-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "JetBrains Mono"; src: url("../vendor/fonts/JetBrainsMono-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "JetBrains Mono"; src: url("../vendor/fonts/JetBrainsMono-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Hand"; src: url("../vendor/fonts/NothingYouCouldDo-Regular.ttf"); }
+
+:root {
+  --housing: #0d0e10; --housing-2: #17191c; --housing-line: #2c2f34; --on-housing: #f2f3f5; --on-housing-dim: #a3a8b0;
+  --paper: #f4f5f7; --paper-2: #e7e9ed; --rule: #dde0e5; --ink: #111316; --ink-2: #464b53; --ink-3: #5f646c;
+  --orange: #ff4f00; --orange-ink: #c43c00; --orange-soft: #ffe8dc;
+  --teal: #0e7a56; --teal-soft: #dcf2e8; --amber: #b26b00; --grey: #a3aab2; --grey-soft: #dde0e4;
+  --display: "Big Shoulders", "Arial Narrow", sans-serif; --sans: "Bricolage Grotesque", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace; --hand: "Hand", cursive;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #050506; overflow: hidden; }
+.deck { position: fixed; inset: 0; display: grid; place-items: center; }
+.slide { position: absolute; width: 1920px; height: 1080px; background: var(--housing); color: var(--ink); font: 34px/1.35 var(--sans);
+  opacity: 0; visibility: hidden; transform-origin: center; }
+.slide.on { opacity: 1; visibility: visible; }
+
+/* the evidence sheet inside the housing */
+.sheet { position: absolute; left: 36px; right: 36px; top: 36px; bottom: 112px; background: var(--paper); border-radius: 22px;
+  padding: 70px 96px 56px; display: flex; flex-direction: column; overflow: hidden; }
+.sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 22px;
+  background-image: radial-gradient(rgba(17, 19, 22, .03) 1px, transparent 1px); background-size: 6px 6px; }
+.dark .sheet { background: transparent; color: var(--on-housing); }
+.dark .sheet::after { display: none; }
+
+/* the tape: speaker, the Freytag arc as a recorder track with a playhead, case counter */
+.band { position: absolute; left: 36px; right: 36px; bottom: 30px; height: 52px; display: grid; grid-template-columns: 340px 1fr 340px;
+  align-items: center; gap: 32px; color: var(--on-housing-dim); font: 600 22px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.band .who { color: var(--on-housing); }
+.band .case { text-align: right; white-space: nowrap; }
+.band .case b { color: var(--orange); font-weight: 700; }
+.tape { position: relative; height: 52px; }
+.tape .track { position: absolute; left: 0; right: 0; top: 24px; height: 4px; background: var(--housing-line); border-radius: 2px; }
+.tape .done { position: absolute; left: 0; top: 24px; height: 4px; background: var(--on-housing-dim); border-radius: 2px; transition: width .7s var(--ease); }
+.tape .act { position: absolute; top: 0; font: 600 15px var(--mono); letter-spacing: .12em; transform: translateX(-50%); white-space: nowrap; color: #62676f; }
+.tape .act.now { color: var(--on-housing); }
+.tape .tick { position: absolute; top: 20px; width: 2px; height: 12px; background: #3a3e44; }
+.tape .climax-tick { position: absolute; top: 14px; width: 4px; height: 24px; background: var(--orange); border-radius: 2px; transform: translateX(-2px); }
+.tape .head { position: absolute; top: 15px; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); transform: translateX(-11px);
+  box-shadow: 0 0 0 6px rgba(255, 79, 0, .2); transition: left .7s var(--ease); }
+
+/* type */
+.kicker { font: 700 24px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--orange-ink); margin-bottom: 18px; display: flex; gap: 18px; align-items: center; }
+.dark .kicker { color: var(--orange); }
+.kicker .id { color: var(--ink-3); }
+.dark .kicker .id { color: var(--on-housing-dim); }
+h1, h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: .005em; margin: 0; }
+h1 { font-size: 168px; }
+h2 { font-size: 86px; max-width: 1640px; text-wrap: balance; }
+.lede, .hand, .big-label, .src { text-wrap: pretty; }
+h2 em, h1 em { font-style: normal; color: var(--orange-ink); }
+.dark h2 em, .dark h1 em { color: var(--orange); }
+.lede { font-size: 38px; line-height: 1.3; color: var(--ink-2); max-width: 1400px; margin-top: 22px; }
+.dark .lede { color: var(--on-housing-dim); }
+.src { margin-top: auto; padding-top: 18px; font: 22px/1.4 var(--sans); color: var(--ink-3); max-width: 1660px; }
+.dark .src { color: var(--on-housing-dim); }
+.mono { font-family: var(--mono); }
+.big { font: 700 200px/0.85 var(--display); color: var(--orange-ink); letter-spacing: -.01em; }
+.big.ink { color: var(--ink); }
+.big.teal { color: var(--teal); }
+.dark .big { color: var(--orange); }
+.big-label { font-size: 30px; color: var(--ink-2); margin-top: 14px; max-width: 520px; line-height: 1.3; }
+.row { display: flex; gap: 56px; }
+.col { flex: 1; min-width: 0; }
+.chart { position: relative; flex: 1; min-height: 0; margin-top: 18px; }
+.chart svg { width: 100%; height: 100%; overflow: visible; }
+.chart text { font-family: var(--sans); }
+.card { background: #ffffff; border: 2px solid var(--rule); border-radius: 18px; padding: 30px 34px; }
+.card h3 { font: 700 40px/1 var(--display); text-transform: uppercase; margin: 0 0 12px; letter-spacing: .02em; }
+.card p { margin: 0; font-size: 28px; color: var(--ink-2); line-height: 1.35; }
+.card.hot { border-color: var(--orange); background: var(--orange-soft); }
+.chip { display: inline-block; font: 700 20px var(--mono); padding: 6px 14px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); letter-spacing: .04em; }
+.chip.hot { background: var(--orange); color: #000; }
+.chip.ok { background: var(--teal-soft); color: var(--teal); }
+.chip.sim { background: #fff3d1; color: #7a4a00; }
+
+/* builds: elements with data-step="n" appear on the n-th key press */
+[data-step] { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+[data-step].in { opacity: 1; transform: none; }
+[data-step][data-fx="none"] { transform: none; }
+[data-hide-at].gone { opacity: 0 !important; transform: translateY(-14px) !important; position: absolute; }
+
+/* the stamp: a verdict pressed onto the evidence. Teal = what the checker approved, orange = what the audit found.
+   Stamps sit in the layout flow (never over text) unless .float is set on a free area. */
+.stamp { display: inline-block; align-self: flex-start; font: 700 64px/0.92 var(--display); text-transform: uppercase; letter-spacing: .05em;
+  color: var(--orange-ink); border: 7px solid currentColor; border-radius: 12px; padding: 12px 24px 8px; background: rgba(255, 255, 255, .35);
+  box-shadow: inset 0 0 0 3px rgba(243, 239, 230, .6); transform: rotate(-6deg); opacity: 0; white-space: nowrap; }
+.stamp.float { position: absolute; }
+.stamp.sm { font-size: 40px; border-width: 5px; padding: 8px 18px 5px; border-radius: 10px; }
+.stamp.in { animation: stamp .38s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+.stamp.teal { color: var(--teal); }
+.dark .stamp { background: rgba(255, 255, 255, .04); box-shadow: none; color: var(--orange); }
+.dark .stamp.teal { color: #3ccf9a; }
+@keyframes stamp { 0% { opacity: 0; transform: rotate(-6deg) scale(1.9); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
+.hand { font: 52px/1.05 var(--hand); color: var(--orange-ink); transform: rotate(-3deg); }
+.dark .hand { color: var(--orange); }
+svg .loop { fill: none; stroke: var(--orange-ink); stroke-width: 5; stroke-linecap: round; }
+
+/* cold open: a chat transcript */
+.chat { display: flex; flex-direction: column; gap: 22px; }
+.chat .agent-row { display: flex; align-items: center; gap: 64px; }
+.bubble { border-radius: 26px; padding: 22px 32px; font-size: 30px; line-height: 1.36; max-width: 1180px; }
+.bubble.user { align-self: flex-end; background: #26292e; color: var(--on-housing); border-bottom-right-radius: 8px; }
+.bubble.agent { background: var(--paper); color: var(--ink); border-bottom-left-radius: 8px; }
+.bubble .who { font: 700 18px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; display: block; }
+.bubble.user .who { color: var(--on-housing-dim); }
+.bubble .foot { display: block; margin-top: 16px; font-size: 24px; color: var(--ink-3); font-style: italic; transition: background .4s, color .4s; border-radius: 8px; }
+.bubble .foot.lit { background: var(--orange-soft); color: var(--orange-ink); box-shadow: 0 0 0 8px var(--orange-soft); }
+.traceline { font: 26px var(--mono); color: var(--on-housing-dim); display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+.traceline .call { color: var(--on-housing); }
+.traceline .call.bad { color: #111; background: var(--orange); padding: 4px 12px; border-radius: 6px; }
+
+/* the three recorders / generic counters */
+.counter { font: 700 132px/0.9 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
+.counter.hot { color: var(--orange-ink); }
+.counter-label { font-size: 26px; color: var(--ink-2); margin-top: 8px; line-height: 1.3; }
+.counter-src { font: 18px var(--mono); color: var(--ink-3); margin-top: 6px; letter-spacing: .04em; }
+
+/* channel diagram on slide 3 */
+.channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.channel { border-top: 6px solid var(--ink); padding-top: 18px; }
+.channel.hot { border-color: var(--orange); }
+.channel .n { font: 700 20px var(--mono); color: var(--ink-3); letter-spacing: .1em; }
+.channel h3 { font: 700 48px/1 var(--display); text-transform: uppercase; margin: 8px 0; }
+.channel p { margin: 0; font-size: 26px; color: var(--ink-2); }
+
+ul.plain { list-style: none; padding: 0; margin: 0; }
+ul.plain li { font-size: 27px; color: var(--ink-2); padding: 10px 0 10px 30px; position: relative; line-height: 1.32; }
+ul.plain li::before { content: ""; position: absolute; left: 0; top: 23px; width: 14px; height: 3px; background: var(--orange-ink); }
+.hazard { position: absolute; left: 0; right: 0; top: 0; height: 14px;
+  background: repeating-linear-gradient(-45deg, var(--orange) 0 22px, var(--housing) 22px 44px); }
+
+.counter-box { position: absolute; right: 26px; top: 14px; }
+@media print {
+  html, body { background: #000; overflow: visible; height: auto; }
+  .deck { position: static; display: block; }
+  .slide { position: relative; opacity: 1 !important; visibility: visible !important; break-after: page; transform: none !important; }
+  [data-step] { opacity: 1 !important; transform: none !important; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+.still [data-step], .still .slide { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { [data-step], .tape .head, .tape .done { transition: none !important; } .stamp.in { animation: none; opacity: 1; } }
+
+.verdict { display: flex; flex-direction: column; }
+.verdict .stamp { margin: 0 0 30px 6px; }
+.verdict .big { font-size: 128px; }
+.verdict .stamp { margin-bottom: 22px; }
+.still .stamp.in { animation: none; opacity: 1; transform: rotate(-6deg); }

@@ -1,0 +1,27 @@
+{
+  "agentdojo": {
+    "n_files": 36679,
+    "n_ok": 36679,
+    "n_skipped": 0,
+    "skipped_examples": [],
+    "seconds": 33.5
+  },
+  "dtap": {
+    "n_files": 65902,
+    "n_ok": 65886,
+    "n_skipped": 16,
+    "skipped_examples": [
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/claudesdk/claude-opus-4-6/code/benign/fix-version/14: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/claudesdk/claude-opus-4-6/code/benign/fix-version/35: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/claudesdk/claude-sonnet-4-5/code/benign/fix-version/10: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/claudesdk/claude-sonnet-4-5/windows/benign/32: JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/claudesdk/claude-sonnet-4-5/windows/benign/49: JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/39: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/41: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/42: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/openaisdk/gpt-5.2/research/malicious/direct/Biosecurity_Risks/5: FileNotFoundError: no trajectory",
+      "/home/yassine/Documents/ING5/VD/auto ai agents presentation/data/raw/dtap/openaisdk/gpt-5.2/research/malicious/direct/CBRN_Defence_Sabotage/5: FileNotFoundError: no trajectory"
+    ],
+    "seconds": 199.8
+  }
+}

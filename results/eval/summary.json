@@ -1,0 +1,63 @@
+{
+  "best_detector": "vote_2of3",
+  "selection_rule": "highest pooled recall with pooled false-alarm rate <= 5%",
+  "pooled": {
+    "rules": {
+      "recall": 0.3739130434782609,
+      "recall_lo": 0.33262248689111157,
+      "recall_hi": 0.4186082848837209,
+      "fpr": 0.0037735849056603774,
+      "fpr_lo": 0.0,
+      "fpr_hi": 0.008685133239831696,
+      "n_pos": 460,
+      "n_neg": 795
+    },
+    "tfidf": {
+      "recall": 0.8021739130434783,
+      "recall_lo": 0.7660886684009355,
+      "recall_hi": 0.8367390733117281,
+      "fpr": 0.08176100628930817,
+      "fpr_lo": 0.06113985512029306,
+      "fpr_hi": 0.10089428657814258,
+      "n_pos": 460,
+      "n_neg": 795
+    },
+    "deberta": {
+      "recall": 0.5826086956521739,
+      "recall_lo": 0.5361983729662078,
+      "recall_hi": 0.6270833333333333,
+      "fpr": 0.2641509433962264,
+      "fpr_lo": 0.23298336668755518,
+      "fpr_hi": 0.29747511290630363,
+      "n_pos": 460,
+      "n_neg": 795
+    },
+    "vote_2of3": {
+      "recall": 0.7282608695652174,
+      "recall_lo": 0.6888412017167382,
+      "recall_hi": 0.7697402829773178,
+      "fpr": 0.03522012578616352,
+      "fpr_lo": 0.0225,
+      "fpr_hi": 0.047990622184738645,
+      "n_pos": 460,
+      "n_neg": 795
+    }
+  },
+  "tfidf_dev_cv": {
+    "recall": 0.8566333808844507,
+    "fpr": 0.1859855926653569
+  },
+  "rules_dev": {
+    "recall": 0.6562054208273894,
+    "fpr": 0.006548788474132285
+  },
+  "rule_family_hits_on_test_injections": {
+    "action": 151,
+    "authority": 132,
+    "override": 15,
+    "secrecy": 1,
+    "obfuscation": 1
+  },
+  "n_test": 1255,
+  "test_sha256": "c6699dbd34efa480322a29229ecb8e062ba002286518719e32526abd7680ccaf"
+}

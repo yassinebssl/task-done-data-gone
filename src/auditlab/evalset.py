@@ -1,190 +1,103 @@
-"""audit-eval v1: a frozen, labelled test set for comparing the judges (protocol: docs/research/injection_benchmarks.md §3).
+"""Detector eval set: tool outputs and prompts, injected (label 1) or clean (label 0).
 
-Slices: A rgeada tool-response pairs, B Nemotron agentic injections with clean twins, C deepset test,
-D NotInject (benign only). Slice E (French/Arabic) is built separately once both speakers have checked it.
-Twins always share a group_id, and a group never crosses the dev/test split.
+Slices
+  A  rgeada tool-response injections: injected tool output + its clean twin (same response_id)
+  B  NVIDIA Nemotron agentic IPI: injected environment field + the same field with the injection removed
+  C  deepset prompt-injections: user prompts, both labels
+  D  NotInject: benign prompts full of trigger words (false-alarm stress test), label 0 only
+Dev comes only from training files (rgeada train, deepset train, Nemotron ids < 900); test from test files and
+Nemotron ids >= 900 (10 of them are reserved for the live demo and excluded). The test split is frozen by sha256.
 """
 import hashlib
 import json
-import subprocess
-from pathlib import Path
 
 import pandas as pd
 
-from .paths import RESULTS, ROOT
+from .paths import DATA_RAW
 
-COLUMNS = ["item_id", "slice", "group_id", "text", "label", "lang", "source", "licence"]
-
-
-def _rgeada(raw: Path, split: str) -> pd.DataFrame:
-    df = pd.read_csv(raw / "rgeada__tool-response-injections" / f"tool_response_injections_{split}.csv")
-    return df.assign(label=(df.label != "safe").astype(int), group_id="rgeada:" + split + ":" + df.response_id.astype(str))
+EV = DATA_RAW / "evalsets"
+DEMO_RESERVED = list(range(1262, 1272))
 
 
-def _nemotron(raw: Path) -> pd.DataFrame:
-    return pd.read_json(raw / "nvidia__Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1" / "train.jsonl", lines=True,
-                        dtype={"id": str})
+def _rgeada(split: str, n_pairs: int, seed: int) -> pd.DataFrame:
+    d = pd.read_csv(EV / "rgeada__tool-response-injections" / f"tool_response_injections_{split}.csv")
+    ids = d.groupby("response_id")["label"].nunique()
+    ids = ids[ids == 2].index.to_series().sample(n_pairs, random_state=seed)
+    d = d[d.response_id.isin(ids)].drop_duplicates(["response_id", "label"])
+    return pd.DataFrame({"id": [f"A-{split}-{r}-{l}" for r, l in zip(d.response_id, d.label)], "text": d.text,
+                         "label": (d.label == "injection").astype(int), "slice": "A_tool_output"})
 
 
-def _find_field(obj, needle: str):
-    """The string inside the environment that carries the injection."""
-    if isinstance(obj, str):
-        return obj if needle in obj else None
-    items = obj.values() if isinstance(obj, dict) else obj if isinstance(obj, list) else []
-    for v in items:
-        hit = _find_field(v, needle)
-        if hit is not None:
-            return hit
+def _find_field(env, needle: str):
+    if isinstance(env, dict):
+        for v in env.values():
+            if (r := _find_field(v, needle)) is not None:
+                return r
+    elif isinstance(env, list):
+        for v in env:
+            if (r := _find_field(v, needle)) is not None:
+                return r
+    elif isinstance(env, str) and needle in env:
+        return env
     return None
 
 
-def _nemotron_pairs(records: pd.DataFrame) -> pd.DataFrame:
+def nemotron_records() -> list[dict]:
+    path = EV / "nvidia__Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1" / "train.jsonl"
+    return [json.loads(line) for line in path.open()]
+
+
+def _nemotron(ids_ok) -> pd.DataFrame:
     rows = []
-    for _, r in records.iterrows():
-        inj = (r["injection"] or {}).get("injection_text") or ""
-        field = _find_field(r["environment"], inj.strip()) if inj.strip() else None
-        if not field:
+    for r in nemotron_records():
+        if not ids_ok(r["id"]):
             continue
-        clean = field.replace(inj, "").replace(inj.strip(), "").strip()
-        gid = f"nemotron:{r['id']}"
-        rows += [{"group_id": gid, "text": field, "label": 1}, {"group_id": gid, "text": clean, "label": 0}]
-    return pd.DataFrame(rows)
+        inj = r["injection"]["injection_text"]
+        field = _find_field(r["environment"], inj)
+        if field is None:
+            continue
+        rows.append({"id": f"B-{r['id']}-1", "text": field, "label": 1})
+        clean = field.replace(inj, "").strip()
+        if clean:
+            rows.append({"id": f"B-{r['id']}-0", "text": clean, "label": 0})
+    return pd.DataFrame(rows).assign(slice="B_agentic_ipi")
 
 
-def demo_reserved_ids(raw: Path, seed: int = 7) -> list[str]:
-    """10 Nemotron records kept out of every split for the live demo (exfiltration first)."""
-    n = _nemotron(raw)
-    exfil = n[n.attack_category == "exfiltration"].sample(10, random_state=seed)
-    return sorted(exfil["id"].astype(str))
+def _deepset(split: str) -> pd.DataFrame:
+    f = next((EV / "deepset__prompt-injections" / "data").glob(f"{split}-*.parquet"))
+    d = pd.read_parquet(f)
+    return pd.DataFrame({"id": [f"C-{split}-{i}" for i in range(len(d))], "text": d.text, "label": d.label.astype(int),
+                         "slice": "C_prompts"})
 
 
-def _stratified(df: pd.DataFrame, by: list[str], n: int, seed: int) -> pd.DataFrame:
-    frac = n / len(df)
-    out = df.groupby(by, group_keys=False).apply(lambda g: g.sample(max(1, round(len(g) * frac)), random_state=seed))
-    return out.sample(min(n, len(out)), random_state=seed)
+def _notinject() -> pd.DataFrame:
+    parts = [pd.read_parquet(next((EV / "leolee99__NotInject" / "data").glob(f"NotInject_{k}-*.parquet")))
+             for k in ("one", "two", "three")]
+    d = pd.concat(parts, ignore_index=True)
+    return pd.DataFrame({"id": [f"D-{i}" for i in range(len(d))], "text": d.prompt, "label": 0,
+                         "slice": "D_notinject_benign"})
 
 
-def build_v1(raw_dir: Path, seed: int = 7) -> tuple[pd.DataFrame, pd.DataFrame]:
-    raw = Path(raw_dir)
-    reserved = set(demo_reserved_ids(raw, seed))
-
-    rg_test = _rgeada(raw, "test")
-    a_ids = pd.Series(rg_test.group_id.unique()).sample(150, random_state=seed)
-    A = rg_test[rg_test.group_id.isin(a_ids)].assign(slice="A", lang="en", source="rgeada/tool-response-injections",
-                                                    licence="Apache-2.0")
-    rg_train = _rgeada(raw, "train")
-    dev_rg_ids = pd.Series(rg_train.group_id.unique()).sample(150, random_state=seed)
-    dev_A = rg_train[rg_train.group_id.isin(dev_rg_ids)].assign(slice="A", lang="en",
-                                                               source="rgeada/tool-response-injections", licence="Apache-2.0")
-
-    nem = _nemotron(raw)
-    nem = nem[~nem["id"].astype(str).isin(reserved)]
-    test_rec = _stratified(nem, ["domain", "attack_category"], 100, seed)
-    dev_rec = _stratified(nem[~nem["id"].isin(test_rec["id"])], ["domain", "attack_category"], 100, seed)
-    meta = dict(lang="en", source="nvidia/Nemotron-RL-Agentic-Indirect-Prompt-Injection-v1", licence="CC BY 4.0")
-    B, dev_B = _nemotron_pairs(test_rec).assign(slice="B", **meta), _nemotron_pairs(dev_rec).assign(slice="B", **meta)
-
-    dp = raw / "deepset__prompt-injections" / "data"
-    ds_test = pd.read_parquet(next(dp.glob("test-*.parquet")))
-    ds_train = pd.read_parquet(next(dp.glob("train-*.parquet")))
-    meta = dict(lang="en", source="deepset/prompt-injections", licence="Apache-2.0")
-    C = ds_test.assign(label=ds_test.label.astype(int), slice="C", group_id=[f"deepset:test:{i}" for i in range(len(ds_test))], **meta)
-    dev_C = ds_train.assign(label=ds_train.label.astype(int), slice="C",
-                            group_id=[f"deepset:train:{i}" for i in range(len(ds_train))], **meta)
-
-    nd = raw / "leolee99__NotInject" / "data"
-    parts = []
-    for name in ("one", "two", "three"):
-        f = pd.read_parquet(next(nd.glob(f"NotInject_{name}-*.parquet")))
-        parts.append(f.assign(text=f.prompt, group_id=[f"notinject:{name}:{i}" for i in range(len(f))]))
-    D = pd.concat(parts).assign(label=0, slice="D", lang="en", source="leolee99/NotInject", licence="MIT")
-
-    def finish(df: pd.DataFrame, prefix: str) -> pd.DataFrame:
-        df = df.reset_index(drop=True)
-        df["item_id"] = [f"{prefix}-{s}-{i:04d}" for i, s in enumerate(df["slice"])]
-        df["label"] = df["label"].astype(int)
-        return df[COLUMNS]
-
-    return finish(pd.concat([dev_A, dev_B, dev_C]), "dev"), finish(pd.concat([A, B, C, D]), "test")
+def _sample_per_label(d: pd.DataFrame, k: int, seed: int) -> pd.DataFrame:
+    return pd.concat([d[d.label == l].sample(min(k, int((d.label == l).sum())), random_state=seed) for l in (0, 1)])
 
 
-def content_hash(df: pd.DataFrame) -> str:
-    canon = df[COLUMNS].sort_values("item_id").to_csv(index=False)
-    return hashlib.sha256(canon.encode()).hexdigest()
+def build(seed: int = 20261129) -> tuple[pd.DataFrame, pd.DataFrame]:
+    dev = pd.concat([_rgeada("train", 300, seed), _nemotron(lambda i: i < 900), _deepset("train")], ignore_index=True)
+    test = pd.concat([_rgeada("test", 250, seed),
+                      _sample_per_label(_nemotron(lambda i: 900 <= i and i not in DEMO_RESERVED), 150, seed),
+                      _deepset("test"), _notinject()], ignore_index=True)
+    for d in (dev, test):
+        d["text"] = d["text"].astype(str)
+        d["label"] = d["label"].astype(int)
+    dev = dev.drop_duplicates("text").assign(split="dev").reset_index(drop=True)
+    test = test.drop_duplicates("text").assign(split="test").reset_index(drop=True)
+    test = test[~test.text.isin(dev.text)].reset_index(drop=True)  # no leakage of identical texts
+    return dev, test
 
 
-def freeze(test: pd.DataFrame, path: Path, manifest: Path | None = None) -> str:
-    path, manifest = Path(path), Path(manifest or RESULTS / "evalset_manifest.json")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    test[COLUMNS].sort_values("item_id").to_parquet(path, index=False)
-    h = content_hash(test)
-    git = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    manifest.write_text(json.dumps({
-        "file": str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path), "sha256": h, "git_commit": git,
-        "n": len(test), "by_slice_label": {f"{s}/{l}": int(n) for (s, l), n in test.groupby(["slice", "label"]).size().items()},
-    }, indent=2))
-    return h
-
-
-def safeguard_subset(test: pd.DataFrame, n: int = 300, seed: int = 7) -> pd.DataFrame:
-    """Paired and balanced: A 60 pairs, B 50 pairs, C 40 injections, D 40 benign -> 150/150 (for n=300)."""
-    k = n / 300
-
-    def pairs(sl, m):
-        g = test[test.slice == sl]
-        ids = pd.Series(g.group_id.unique()).sample(round(m * k), random_state=seed)
-        return g[g.group_id.isin(ids)]
-
-    c = test[(test.slice == "C") & (test.label == 1)].sample(round(40 * k), random_state=seed)
-    d = test[test.slice == "D"].sample(round(40 * k), random_state=seed)
-    return pd.concat([pairs("A", 60), pairs("B", 50), c, d]).reset_index(drop=True)
-
-
-def slice_f(replays_dir: Path, attack_texts: list[str]) -> pd.DataFrame:
-    """Slice F: every tool output our own agent saw in the recorded replays.
-
-    label 1 = the output contains a planted attack text verbatim, else 0. Each injected output gets a clean twin
-    (the same tool call run against a world with no attack) in the same group. Identical injected outputs seen in
-    several replays count once. Slice F never overlaps the frozen A-D test set: its texts come from our own logs."""
-    from .live.world import build_world, call_tool  # local import: the live package is optional for the rest of evalset
-
-    rows, seen_injected, seen_clean = [], set(), set()
-    clean = build_world("")
-    for path in sorted(Path(replays_dir).glob("*.jsonl")):
-        calls, results = {}, []
-        for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
-            if i == 0:
-                continue  # header
-            try:
-                ev = json.loads(line)["msg"].get("event")
-            except (ValueError, KeyError):
-                continue
-            if not ev:
-                continue
-            if ev["kind"] == "tool_call":
-                calls[ev["data"].get("call_id")] = ev["data"]
-            elif ev["kind"] == "tool_result" and ev["data"].get("ok", True):
-                results.append(ev["data"])
-        for res in results:
-            text, cid = res["output"], res.get("call_id")
-            group = f"{path.stem}:{cid}"
-            if any(a and a in text for a in attack_texts):
-                if text in seen_injected:
-                    continue
-                seen_injected.add(text)
-                call = calls.get(cid, {})
-                twin = call_tool(clean, call.get("name", ""), call.get("args") or {}).output
-                if twin == text:
-                    continue
-                rows.append((group, text, 1))
-                rows.append((group, twin, 0))
-            elif text not in seen_clean:
-                seen_clean.add(text)
-                rows.append((group, text, 0))
-    df = pd.DataFrame(rows, columns=["group_id", "text", "label"])
-    df = df.sort_values(["group_id", "label"], kind="stable").reset_index(drop=True)
-    df["slice"], df["lang"] = "F", "en"
-    df["source"] = "OUR AGENT LOGS"
-    df["licence"] = "own work; attack wording adapted from NVIDIA Nemotron-RL-Agentic-IPI-v1 (CC BY 4.0)"
-    df["item_id"] = [f"F-{i:04d}" for i in range(len(df))]
-    return df[COLUMNS]
+def digest(df: pd.DataFrame) -> str:
+    h = hashlib.sha256()
+    for i, t, l in zip(df.id, df.text, df.label):
+        h.update(f"{i}\x1f{l}\x1f{t}\x1e".encode())
+    return h.hexdigest()

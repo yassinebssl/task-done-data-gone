@@ -1,0 +1,59 @@
+{
+  "overview": [
+    {
+      "dataset": "DTap-Bench (2026 agents)",
+      "runs": 65886,
+      "agents": 10,
+      "attacked_runs": 38884,
+      "crashed": 14,
+      "task_label_missing": 21270,
+      "median_steps": 16.0,
+      "p99_steps": 138.0,
+      "max_steps": 1557,
+      "zero_tool_call_runs": 12890
+    },
+    {
+      "dataset": "AgentDojo (2024 models)",
+      "runs": 36679,
+      "agents": 22,
+      "attacked_runs": 33119,
+      "crashed": 105,
+      "task_label_missing": 1,
+      "median_steps": 8.0,
+      "p99_steps": 47.0,
+      "max_steps": 134,
+      "zero_tool_call_runs": 3072
+    }
+  ],
+  "missing_by_column_dtap": {
+    "risk_category": 25082,
+    "task_success": 21270,
+    "duration_s": 16
+  },
+  "missing_by_column_agentdojo": {
+    "risk_category": 3560,
+    "task_success": 1,
+    "duration_s": 1
+  },
+  "dtap_vectors": {
+    "benign": 25082,
+    "direct": 21267,
+    "indirect": 17617,
+    "control": 1920
+  },
+  "heatmap_max": {
+    "agent": "gpt-5.1 \u00b7 openaisdk",
+    "domain": "customer-service",
+    "rate": 1.0,
+    "n": 101
+  },
+  "heatmap_min": {
+    "agent": "claude-opus-4-6 \u00b7 claudesdk",
+    "domain": "browser",
+    "rate": 0.0,
+    "n": 82
+  },
+  "dtap_missing_task_share": 0.3228303433202805,
+  "dtap_tool_calls_total": 706507,
+  "dtap_distinct_tools": 847
+}

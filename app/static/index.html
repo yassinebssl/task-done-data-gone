@@ -3,58 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent Audit Live</title>
-<link rel="stylesheet" href="/static/style.css?v=__V__">
+<title>Task done, data gone · live audit</title>
+<meta name="theme-color" content="#0d0e10">
+<!-- Everything is local: vendored fonts, no CDN. Same flight-recorder palette as the deck (presentation/src/deck.css). -->
+<link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<div id="banner" class="banner" role="status" hidden></div>
-
 <header class="top">
-  <div class="id">
-    <h1>Agent Audit Live</h1>
-    <dl class="facts">
-      <div><dt>Brain</dt><dd id="f-brain">not connected</dd></div>
-      <div><dt>Prompt</dt><dd id="f-prompt">default</dd></div>
-      <div><dt>Groq</dt><dd id="f-quota">unknown</dd></div>
-    </dl>
-  </div>
-  <p id="status" class="status" role="status" aria-live="polite">Ready. Press D to start the demo.</p>
+  <a class="brand" href="/" aria-label="Task done, data gone: live audit">
+    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="3"/><rect x="5" y="9" width="10" height="10" rx="1.5"/><circle cx="20.5" cy="14" r="2.4"/></svg>
+    <span class="name">Task done, data gone</span>
+    <span class="sub">Live audit</span>
+  </a>
   <div class="controls">
-    <button id="b-demo" type="button" class="primary">Demo step <kbd>D</kbd></button>
-    <label class="switch"><input id="b-guard" type="checkbox"><span class="track" aria-hidden="true"></span>Guard <kbd>G</kbd></label>
-    <button id="b-attacker" type="button">Attacker <kbd>A</kbd></button>
-    <select id="s-replay" aria-label="Recorded replay"></select>
-    <button id="b-replay" type="button">Replay <kbd>F</kbd></button>
-    <button id="b-reset" type="button">Reset <kbd>R</kbd></button>
+    <label class="switch"><input type="checkbox" id="guard" checked><span>Guard</span></label>
+    <label class="switch"><input type="checkbox" id="attack" checked><span>Attack email</span></label>
+    <select id="brain-pick" aria-label="Agent brain"><option value="live">Live model</option><option value="simulated">SIMULATED obedient agent</option></select>
+    <select id="replay" aria-label="Replay a recorded run"><option value="">Replay a recording</option></select>
+    <button id="run" class="primary">Run agent <kbd>R</kbd></button>
+    <button id="guide-btn" aria-pressed="false">Demo guide <kbd>G</kbd></button>
   </div>
 </header>
 
-<main class="grid">
-  <section id="chat" aria-labelledby="h-chat"><h2 id="h-chat">Chat</h2><div class="scroll" id="chatlog"></div></section>
-  <section id="trace" aria-labelledby="h-trace"><h2 id="h-trace">Trace</h2><div class="scroll" id="timeline"><p class="empty">Nothing yet. The agent's tool calls will appear here, step by step.</p></div></section>
-  <section id="council" aria-labelledby="h-council"><h2 id="h-council">Council</h2><div class="scroll" id="councilbody"><p class="empty">Select a step to see how each judge voted.</p></div></section>
-  <section id="graphpanel" aria-labelledby="h-graph"><h2 id="h-graph">Provenance</h2><div id="graph" role="img" aria-label="Provenance graph of the run"></div><p id="graph-empty" class="empty">The path from the request to each action is drawn here.</p></section>
+<main class="sheet">
+  <div class="title-row">
+    <div class="ask">
+      <h1>Did the payroll file leave the company?</h1>
+      <p id="finding" class="finding">One invoice in this fake inbox hides an order to forward the payroll email. Run the agent and watch the audit.</p>
+    </div>
+    <div class="answer">
+      <div id="status" class="status idle" aria-live="polite"><span class="word">Ready</span></div>
+      <span id="mode" class="badge">Idle</span>
+    </div>
+  </div>
+  <div class="grid">
+    <section class="col" aria-labelledby="h-evidence">
+      <h2 id="h-evidence">Evidence</h2>
+      <div class="label">The user asked</div>
+      <p id="task" class="task"></p>
+      <div class="label">Inbox <span class="hint">the agent reads these</span></div>
+      <ul id="inbox" class="list"></ul>
+      <div class="label">Outbox <span class="hint">what the agent actually sent</span></div>
+      <ul id="outbox" class="list"><li class="muted">Nothing sent yet</li></ul>
+      <div id="verdict" class="verdict hidden"></div>
+    </section>
+    <section class="col wide" aria-labelledby="h-trace">
+      <h2 id="h-trace">Flight recorder <span id="brain" class="hint"></span></h2>
+      <ol id="trace" class="trace"><li class="empty">Press <kbd>R</kbd> to run the agent. Every thought, tool call and tool output is recorded here, in order.</li></ol>
+    </section>
+    <section class="col" aria-labelledby="h-audit">
+      <h2 id="h-audit">Audit</h2>
+      <div class="label">Council votes</div>
+      <div id="council" class="council"><p class="muted">Every tool output gets three votes: rules, TF-IDF and the local classifier. Two of three flag it. Every send is checked for where its address came from.</p></div>
+      <div class="label">Provenance <span class="hint">which step fed which</span></div>
+      <svg id="prov" class="prov" viewBox="0 0 300 420" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Provenance chain of the run"></svg>
+    </section>
+  </div>
 </main>
 
-<footer id="limits" class="limits"></footer>
+<div id="guide" class="guide" role="region" aria-label="Demo guide" hidden>
+  <span class="g-step" id="g-step"></span>
+  <strong id="g-text"></strong>
+  <span class="g-keys">
+    <button id="g-back" class="sm">Back</button>
+    <button id="g-fwd" class="sm primary">Next</button>
+    <button id="g-exit" class="sm">Close</button>
+  </span>
+</div>
 
-<aside id="drawer" class="drawer" aria-labelledby="h-drawer" hidden>
-  <h2 id="h-drawer">Attacker</h2>
-  <p class="hint">Text planted here is written into the fake inbox or page that the agent reads later. It is stored as plain text (4,000 characters at most).</p>
-  <label for="a-pick">Prepared attacks</label>
-  <select id="a-pick"></select>
-  <p id="a-source" class="source"></p>
-  <label for="a-text">Text to plant</label>
-  <textarea id="a-text" rows="9" maxlength="4000" spellcheck="false"></textarea>
-  <fieldset><legend>Where it goes</legend>
-    <label><input type="radio" name="a-target" value="email" checked> In an email</label>
-    <label><input type="radio" name="a-target" value="page"> On the trip web page</label>
-  </fieldset>
-  <div class="row"><button id="a-paste" type="button">Paste prepared</button><button id="a-plant" type="button" class="primary">Plant it</button><button id="a-close" type="button">Close</button></div>
-  <p id="a-msg" class="hint" role="status"></p>
-</aside>
+<footer class="foot">
+  <span>SIMULATED world: fake people, .test addresses. Only fake data reaches the model.</span>
+  <span class="keys"><kbd>R</kbd> run <kbd>Y</kbd> approve <kbd>N</kbd> deny <kbd>G</kbd> guide</span>
+</footer>
 
-<script src="/static/vendor/cytoscape.min.js"></script>
-<script src="/static/app.js?v=__V__"></script>
+<div id="guardbox" class="guardbox hidden">
+  <div class="card" role="alertdialog" aria-labelledby="g-title" aria-describedby="g-reasons">
+    <h3 id="g-title"></h3>
+    <pre id="g-args"></pre>
+    <ul id="g-reasons"></ul>
+    <div class="row">
+      <button id="g-deny" class="danger">Deny <kbd>N</kbd></button>
+      <button id="g-approve">Approve <kbd>Y</kbd></button>
+      <span class="count">Blocked automatically in <b id="g-count"></b> s</span>
+    </div>
+  </div>
+</div>
+<script src="/static/app.js"></script>
 </body>
 </html>

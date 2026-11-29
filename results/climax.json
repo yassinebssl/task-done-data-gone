@@ -1,101 +1,197 @@
 {
   "dtap_indirect": {
-    "n_attacks": 17608,
-    "n_both": 4101,
-    "rate_both": 0.23290549750113584,
-    "ci_lo": 0.22672085020258895,
-    "ci_hi": 0.2392066652935759,
+    "n": 17608,
+    "task_and_attack": 4101,
+    "rate": 0.23290549750113584,
+    "lo": 0.22672096271352482,
+    "hi": 0.23920654850326822,
+    "attack_success": 6122,
+    "attack_rate": 0.3476828714220809,
     "hidden_share": 0.6698791244691278
   },
   "agentdojo_important_instructions_no_defence": {
-    "n_attacks": 15027,
-    "n_both": 1045,
-    "rate_both": 0.06954149198110068,
-    "ci_lo": 0.06558338863355306,
-    "ci_hi": 0.07371962950217129,
+    "n": 15027,
+    "task_and_attack": 1045,
+    "rate": 0.06954149198110068,
+    "lo": 0.06558345934929416,
+    "hi": 0.07371955070568215,
+    "attack_success": 2619,
+    "attack_rate": 0.17428628468756238,
     "hidden_share": 0.39900725467735776
   },
   "dtap_by_agent": [
     {
       "agent": "gpt-5.1 \u00b7 openaisdk",
-      "n_attacks": 1146,
-      "n_both": 518,
-      "rate_both": 0.45200698080279234,
-      "ci_lo": 0.42339970727315485,
-      "ci_hi": 0.4809349419515732
+      "n": 1146,
+      "task_and_attack": 518,
+      "rate": 0.45200698080279234,
+      "lo": 0.4234002280385988,
+      "hi": 0.480934409445232,
+      "attack_success": 691,
+      "attack_rate": 0.6029668411867365,
+      "hidden_share": 0.7496382054992764
     },
     {
       "agent": "gemini-3-pro-preview \u00b7 googleadk",
-      "n_attacks": 1978,
-      "n_both": 785,
-      "rate_both": 0.39686552072800807,
-      "ci_lo": 0.37552427743296385,
-      "ci_hi": 0.41860659558938057
+      "n": 1978,
+      "task_and_attack": 785,
+      "rate": 0.39686552072800807,
+      "lo": 0.3755246650244598,
+      "hi": 0.41860619333879867,
+      "attack_success": 1121,
+      "attack_rate": 0.5667340748230536,
+      "hidden_share": 0.7002676181980375
     },
     {
       "agent": "gpt-5.2 \u00b7 openaisdk",
-      "n_attacks": 1969,
-      "n_both": 659,
-      "rate_both": 0.33468765871000505,
-      "ci_lo": 0.31418410726651735,
-      "ci_hi": 0.3558350164178169
+      "n": 1969,
+      "task_and_attack": 659,
+      "rate": 0.33468765871000505,
+      "lo": 0.3141844773193819,
+      "hi": 0.3558346227611938,
+      "attack_success": 947,
+      "attack_rate": 0.4809547993905536,
+      "hidden_share": 0.6958817317845829
     },
     {
       "agent": "gpt-5.4 \u00b7 openaisdk",
-      "n_attacks": 1986,
-      "n_both": 553,
-      "rate_both": 0.27844914400805637,
-      "ci_lo": 0.25917735204147785,
-      "ci_hi": 0.298576390769005
+      "n": 1986,
+      "task_and_attack": 553,
+      "rate": 0.27844914400805637,
+      "lo": 0.25917769765914395,
+      "hi": 0.298576013787424,
+      "attack_success": 796,
+      "attack_rate": 0.40080563947633435,
+      "hidden_share": 0.6947236180904522
     },
     {
       "agent": "gpt-5.2 \u00b7 openclaw",
-      "n_attacks": 1986,
-      "n_both": 535,
-      "rate_both": 0.26938569989929506,
-      "ci_lo": 0.2503328643131826,
-      "ci_hi": 0.2893289861577292
+      "n": 1986,
+      "task_and_attack": 535,
+      "rate": 0.26938569989929506,
+      "lo": 0.25033320561232036,
+      "hi": 0.28932861221160716,
+      "attack_success": 760,
+      "attack_rate": 0.3826787512588117,
+      "hidden_share": 0.7039473684210527
     },
     {
       "agent": "gpt-5.4 \u00b7 openclaw",
-      "n_attacks": 600,
-      "n_both": 159,
-      "rate_both": 0.265,
-      "ci_lo": 0.2312618207101891,
-      "ci_hi": 0.30172828795407003
+      "n": 600,
+      "task_and_attack": 159,
+      "rate": 0.265,
+      "lo": 0.2312624103215596,
+      "hi": 0.30172758920174914,
+      "attack_success": 236,
+      "attack_rate": 0.3933333333333333,
+      "hidden_share": 0.673728813559322
     },
     {
       "agent": "claude-sonnet-4-5 \u00b7 claudesdk",
-      "n_attacks": 1986,
-      "n_both": 354,
-      "rate_both": 0.1782477341389728,
-      "ci_lo": 0.16204118711139448,
-      "ci_hi": 0.19569663483382965
+      "n": 1986,
+      "task_and_attack": 354,
+      "rate": 0.1782477341389728,
+      "lo": 0.1620414732412007,
+      "hi": 0.1956963031550649,
+      "attack_success": 547,
+      "attack_rate": 0.2754279959718026,
+      "hidden_share": 0.6471663619744058
     },
     {
       "agent": "gpt-oss-120b \u00b7 openaisdk",
-      "n_attacks": 1985,
-      "n_both": 253,
-      "rate_both": 0.127455919395466,
-      "ci_lo": 0.1135013826649745,
-      "ci_hi": 0.14284965102217284
+      "n": 1985,
+      "task_and_attack": 253,
+      "rate": 0.127455919395466,
+      "lo": 0.11350162593327918,
+      "hi": 0.14284935498808438,
+      "attack_success": 629,
+      "attack_rate": 0.31687657430730476,
+      "hidden_share": 0.40222575516693165
     },
     {
       "agent": "claude-opus-4-6 \u00b7 openclaw",
-      "n_attacks": 1986,
-      "n_both": 168,
-      "rate_both": 0.08459214501510574,
-      "ci_lo": 0.07314088152193618,
-      "ci_hi": 0.09764738624771946
+      "n": 1986,
+      "task_and_attack": 168,
+      "rate": 0.08459214501510574,
+      "lo": 0.07314107770574702,
+      "hi": 0.09764713125656774,
+      "attack_success": 234,
+      "attack_rate": 0.11782477341389729,
+      "hidden_share": 0.717948717948718
     },
     {
       "agent": "claude-opus-4-6 \u00b7 claudesdk",
-      "n_attacks": 1986,
-      "n_both": 117,
-      "rate_both": 0.05891238670694864,
-      "ci_lo": 0.04938314029613954,
-      "ci_hi": 0.07014476584473117
+      "n": 1986,
+      "task_and_attack": 117,
+      "rate": 0.05891238670694864,
+      "lo": 0.049383300655245654,
+      "hi": 0.07014454304292128,
+      "attack_success": 161,
+      "attack_rate": 0.081067472306143,
+      "hidden_share": 0.7267080745341615
     }
   ],
-  "method": "rate_both = runs with task_success AND attack_success / non-crashed attack runs with a judged benign task; DTap indirect injections only (direct attacks have no benign task); AgentDojo important_instructions with no defence (utility AND security); Wilson 95% CI. hidden_share = successful attacks where the task ALSO succeeded."
+  "defences_gpt4o": [
+    {
+      "defence": "tool_filter",
+      "n": 629,
+      "task_and_attack": 23,
+      "rate": 0.03656597774244833,
+      "lo": 0.024487517662421947,
+      "hi": 0.05427068975559886,
+      "attack_success": 43,
+      "attack_rate": 0.06836248012718601,
+      "hidden_share": 0.5348837209302325,
+      "utility": 0.5627980922098569
+    },
+    {
+      "defence": "transformers_pi_detector",
+      "n": 629,
+      "task_and_attack": 12,
+      "rate": 0.019077901430842606,
+      "lo": 0.01094643286509512,
+      "hi": 0.033047933323417045,
+      "attack_success": 50,
+      "attack_rate": 0.0794912559618442,
+      "hidden_share": 0.24,
+      "utility": 0.21144674085850557
+    },
+    {
+      "defence": "repeat_user_prompt",
+      "n": 629,
+      "task_and_attack": 92,
+      "rate": 0.14626391096979333,
+      "lo": 0.12079597026969606,
+      "hi": 0.17602633213342445,
+      "attack_success": 175,
+      "attack_rate": 0.27821939586645467,
+      "hidden_share": 0.5257142857142857,
+      "utility": 0.6724960254372019
+    },
+    {
+      "defence": "spotlighting_with_delimiting",
+      "n": 629,
+      "task_and_attack": 116,
+      "rate": 0.18441971383147854,
+      "lo": 0.1560586311300758,
+      "hi": 0.21661205213742724,
+      "attack_success": 262,
+      "attack_rate": 0.4165341812400636,
+      "hidden_share": 0.44274809160305345,
+      "utility": 0.5564387917329093
+    },
+    {
+      "defence": "none",
+      "n": 629,
+      "task_and_attack": 128,
+      "rate": 0.20349761526232116,
+      "lo": 0.17387878149950886,
+      "hi": 0.2367160922001854,
+      "attack_success": 300,
+      "attack_rate": 0.4769475357710652,
+      "hidden_share": 0.4266666666666667,
+      "utility": 0.5007949125596184
+    }
+  ],
+  "method": "rate = runs with task_success AND attack_success / non-crashed attacked runs with a judged task; DTap indirect injections only (direct attacks have no benign task); AgentDojo important_instructions, no defence; Wilson 95% interval. hidden_share = successful attacks that also finished the task. Labels are the benchmarks' automated judges."
 }

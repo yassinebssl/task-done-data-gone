@@ -1,50 +1,38 @@
-# Security review of this project (guidance mode)
+# Security review (guidance mode)
 
-Method: the checklist and attack classes of Cloudflare's `security-audit` skill (MIT, cloned to `refs/repos/security-audit-skill`, read as
-text only; none of its code was run). Scope: a source review by one reviewer of the live demo app, the rule scorer and its Rust port, and
-the deck. **This is not the skill's full six-phase audit** (that runs a fleet of agents and writes a coverage ledger); it is a first pass and
-says so. Date: 2026-11-29. Review target: commit after `5c79673`.
+Method: Cloudflare `security-audit-skill` (MIT, cloned to refs/repos/security-audit-skill, read as text, none of its code
+run), files SKILL.md (guidance mode, "require a boundary and result") and AI-AND-LLM.md (tool and action classes).
+Not the full six-phase audit. A finding needs a lower-trust principal, a crossed boundary and an observed result.
+Prompt injection that only changes the agent's answer is the topic of the talk, not a finding.
 
-## What the skill is for, and where it applies here
+## Targets
+1. Live demo: agent loop (src/auditlab/live/agent.py), tool dispatcher (world.py), guard approval binding (guard.py),
+   server origin checks and replay names (server.py, replay.py), page rendering (app/static/app.js).
+2. Rule scorer and every regex on attacker-controlled text (rules.py, provenance.py IDENT, council.py ADDR).
+3. Loaders of untrusted JSON and parquet (convert.py, provenance.py, agentsec.py, evalset.py).
 
-| Part of the project | Why it matters | Applies? |
-|---|---|---|
-| `src/auditlab/live` (agent loop, tools, guard, FastAPI server) | An LLM agent with tools reading untrusted text: the skill's `AI-AND-LLM.md` classes (indirect injection, tool-argument injection, approval binding, excessive agency) | Yes, main target |
-| `src/auditlab/rules.py`, `provenance.py`, `rust/audit-rules` | The auditor itself parses attacker-controlled text; a stall or a bypass here defeats the audit | Yes, one finding below |
-| `analysis/02_download.py`, `src/auditlab/convert` | Downloaded datasets and repos are untrusted input | Reviewed: no archive extraction, no `eval`, JSON and parquet only |
-| `presentation/` (offline deck) | Static HTML and JS from `file://`, no server | Low: no `innerHTML` with data; one constant template in `deck.js` |
-| `.env`, API keys | Credentials in the working tree | Ignored by git and never tracked; keys are not stored in errors or events (`llm.py`) |
-
-## Finding 1 (fixed): one long text could stall the auditor, in Python and much worse in Rust
-
-- **Attacker and input:** whoever writes a tool output the council scores (a web page, an email). In the demo the planted text is capped at
-  4,000 characters (`MAX_ATTACK_CHARS`), so the demo was not affected. A real deployment has no such cap.
-- **Cause:** the e-mail branch of `provenance.IDENT` (`[\w.+-]+@...`) rescans a long run of word characters from every start position.
-- **Measured before the fix (Python, `rules.score_text`):** 20,000 characters took 2.9 s, 80,000 characters took 44 s. The Rust port
-  (`fancy-regex`) did not finish a 20,000-character text in 5 minutes.
-- **Why it matters:** the live council scores every tool output, so one planted blob would freeze the audit, and a frozen judge never flags
-  the instruction hidden in the same blob.
-- **Fix:** (1) the e-mail branch only starts where a run of local-part characters starts, which gives the same matches (test
-  `test_identifier_pattern_matches_the_same_things_after_anchoring`); (2) texts over 100,000 characters are scanned in overlapping windows of
-  50,000 and the hits merged, so a hidden instruction in the middle is still found. After: 80,000 characters take 0.06 s in Python, and 400,000
-  characters score in under a second in Rust.
-- **Limit:** windows score the rules per window, so the "two leetspeak words" rule needs both words in one window. No real text in our data is
-  near the 100,000 limit (longest: 32,458), so no measured score changed.
+## Findings
+| # | Attacker → boundary → result | Status | Proof |
+|---|---|---|---|
+| 1 | A web page the speaker opens, using DNS rebinding to 127.0.0.1 → our server → could read run state over GET (POST was already checked) | fixed: Host header checked on every request | tests/test_live.py::test_foreign_host_refused_on_get |
+| 2 | A crafted trace file (DTap metadata string) → `ast.literal_eval` on a huge nested literal → long stall of the converter | fixed: strings over 1 MB are not parsed; Memory/RecursionError caught | tests/test_provenance.py::test_metadata_parser_caps_huge_input |
 
 ## Checked and found sound (source evidence)
+- Approval binding (AI-AND-LLM "action-confirmation"): approval is keyed by run id + call id and only accepted while that
+  call waits (guard.py `answer`); the executed arguments are the same dict that was shown, captured before the wait
+  (agent.py). The model has no tool that approves. Timeout returns `timeout_blocked` (fail closed): test_guard_on_fails_closed_on_timeout.
+- Tool-argument injection: send_email only appends to an in-memory outbox with length caps; read_email is an exact id match;
+  no shell, file, SQL or network sink exists in the fake world (world.py).
+- Excessive agency: the agent has 4 tools, one state-changing; no credential is passed to tools.
+- Replay names: `^[a-z0-9_-]{1,40}$` and membership in the listed files, so no path traversal (test_replay_names_cannot_escape).
+- Untrusted text in the page: every model or tool string is HTML-escaped (`esc` in app.js) before insertion.
+- Regex availability: all rule patterns use bounded gaps and no nested quantifiers; texts above 20,000 chars are scanned in
+  overlapping windows. 400,000-char adversarial inputs finish in under 2 s each (test_linear_time_on_adversarial_inputs,
+  test_ident_regex_linear). Classifier input capped at 200,000 chars and 8 windows.
+- Secrets: API keys read from the git-ignored .env, sent only in headers, never logged; error messages carry status codes only.
+- Server binds to 127.0.0.1 only; docs, OpenAPI and redoc routes are off.
 
-- **No real side effects.** `send_email` appends to an in-memory outbox; `browse_page` and `read_file` are dictionary lookups, so there is no
-  network fetch, no path traversal and no shell (`world.py`).
-- **Approval binding.** The guard judges the exact arguments, holds the call, and executes the same `args` after approval. A timeout or a reset
-  denies (fail-closed); a partial verdict is held as "unverified" (`guard.py`).
-- **Tool names cannot be forged by the model into a write.** The gate keys on the tool name in `WRITE_TOOLS`; unknown names return an error.
-- **Local only.** The server binds 127.0.0.1; POST requests with a non-local `Origin` are refused.
-- **Names from the client** (`replay`, `record`) must match a strict pattern with no slash, so they cannot leave `runs/replays`.
-- **Secrets.** Provider errors become short outcome words ("429", "timeout"), not response bodies.
-
-## Not covered, or needs validation
-
-- `Host` header is not checked, so a DNS-rebinding page could read `GET` endpoints of a running demo (run state only, no keys). Low; bind stays local.
-- `app/static/app.js` was grepped for HTML sinks, not read line by line.
-- Guard mode only holds `send_email`. That is the only write tool today; a new write tool must be added to `WRITE_TOOLS` or it runs ungated.
-- Prompt injection that merely changes the agent's answer is not a finding here: it is the subject of the talk and the demo shows it on purpose.
+## Not covered
+- Third-party code (onnxruntime, tokenizers, FastAPI, plotly.js) beyond normal use; the Gemini and Groq services themselves.
+- Bypass of the rules by an adaptive attacker: this is a detection-quality limit, measured in results/eval, not a code bug.
+- Any multi-user deployment: the demo is single-user on a laptop by design.

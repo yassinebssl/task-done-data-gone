@@ -1,9 +1,12 @@
 {
   "runs": [
     {
-      "date": "2026-11-28",
-      "note": "2 subagents, ~313k subagent tokens total (in+out combined, from task usage)",
-      "files": 67
+      "date": "2026-11-29T11:51:08.656658+00:00",
+      "input_tokens": 228441,
+      "output_tokens": 0,
+      "files": 73
     }
-  ]
+  ],
+  "total_input_tokens": 228441,
+  "total_output_tokens": 0
 }

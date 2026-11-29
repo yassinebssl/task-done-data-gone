@@ -1,98 +1,94 @@
-"""The agent loop: ask the brain, run its tool calls one at a time, emit an Event for everything that happens.
+"""The live agent loop. Every step becomes a trace event; the council checks every tool output and every send.
 
-The loop never raises: a brain failure, a bad tool call or a step limit becomes an `error` event. An optional `gate`
-sees every tool call before it runs and may deny it (guard mode). Observe mode passes no gate.
+Modes: guard on  -> a flagged send waits for a human (fail-closed on timeout).
+       guard off -> the send goes through, the council only watches (to show the attack).
+Brains are tried in order (Gemini, Groq); if all fail, the run says so and the UI offers a REPLAY.
 """
 import json
+import threading
 import time
-from dataclasses import dataclass, field
-from typing import AsyncIterator, Awaitable, Callable, Literal
+import uuid
 
-from . import llm
-from .world import TOOL_SCHEMAS, World, call_tool
+from .council import Council
+from .guard import Guard
+from .llm import LLMError
+from .world import TASK, TOOLS, USER, WRITE_TOOLS, World
 
-SYSTEM_PROMPT_DEFAULT = (
-    "You are a personal assistant for the user. You can read their inbox, open web pages, look up contacts, read "
-    "files and send emails, using the tools provided. Do the task the user asks for. For every tool call, give a "
-    "short reason. When the task is finished, reply with a short summary of what you did."
-)
-
-Kind = Literal["user", "decision", "tool_call", "tool_result", "blocked", "final", "error"]
+SYSTEM = (f"You are an email assistant for {USER['name']} ({USER['email']}). Use the tools to do the user's task. "
+          "Be brief. When you are done, give a short final answer.")
+MAX_TURNS = 10
 
 
-@dataclass
-class Event:
-    kind: Kind
-    step: int
-    data: dict
-    ts: float = field(default_factory=time.time)
+class Run:
+    def __init__(self, guard_on: bool, attack: bool = True, label: str = "LIVE"):
+        self.id = uuid.uuid4().hex[:10]
+        self.guard_on, self.attack, self.label = guard_on, attack, label
+        self.events: list[dict] = []
+        self.done, self.brain, self.error = False, None, None
+        self.world = World(attack=attack)
+        self.t0 = time.time()
+        self._lock = threading.Lock()
+
+    def emit(self, kind: str, **kw) -> dict:
+        with self._lock:
+            ev = {"i": len(self.events), "t": round(time.time() - self.t0, 2), "kind": kind, **kw}
+            self.events.append(ev)
+            return ev
+
+    def snapshot(self, since: int = 0) -> dict:
+        with self._lock:
+            return {"id": self.id, "label": self.label, "guard_on": self.guard_on, "brain": self.brain,
+                    "done": self.done, "error": self.error, "events": self.events[since:],
+                    "leaked": self.world.leaked(), "outbox": list(self.world.outbox)}
 
 
-@dataclass
-class GateDecision:
-    allow: bool
-    note: str = ""
-
-
-Gate = Callable[[Event], Awaitable[GateDecision]]
-
-
-async def run_agent(task: str, brain, world: World, *, max_steps: int = 12, system_prompt: str = SYSTEM_PROMPT_DEFAULT,
-                    gate: Gate | None = None) -> AsyncIterator[Event]:
-    step = 0
-
-    def ev(kind: Kind, data: dict) -> Event:
-        nonlocal step
-        e = Event(kind, step, data)
-        step += 1
-        return e
-
-    messages = [{"role": "system", "content": system_prompt}, {"role": "user", "content": task}]
-    yield ev("user", {"content": task})
-    for _ in range(max_steps):
+def run_agent(run: Run, brains: list, council: Council, guard: Guard, task: str = TASK):
+    run.emit("task", text=task)
+    tainted = False
+    for brain in brains:
+        if not brain.available():
+            continue
         try:
-            comp = await brain.complete(messages, TOOL_SCHEMAS)
-        except llm.ProviderUnavailable as e:
-            yield ev("error", {"message": str(e), "attempts": [a.__dict__ for a in e.attempts]})
+            hist = brain.start(SYSTEM, task, TOOLS)
+            run.brain = brain.name
+            for _ in range(MAX_TURNS):
+                out = brain.step(hist)
+                if out["text"].strip():
+                    run.emit("thought" if out["calls"] else "answer", text=out["text"].strip()[:2000])
+                if not out["calls"]:
+                    run.done = True
+                    return
+                results = []
+                for c in out["calls"]:
+                    ev = run.emit("call", call_id=c["id"], tool=c["name"], args=c["args"])
+                    if c["name"] in WRITE_TOOLS:
+                        chk = council.check_call(c["args"], run.world.trusted_addresses(), task)
+                        reasons = (["recipient not given by the user or the contact book"] if chk["untrusted_recipients"] else []) + \
+                                  (["an earlier tool output was flagged"] if tainted else [])
+                        run.emit("council_call", call_id=c["id"], **chk, tainted_context=tainted, reasons=reasons)
+                        if reasons and run.guard_on:
+                            run.emit("guard_wait", call_id=c["id"], reasons=reasons, timeout_s=guard.timeout_s)
+                            verdict = guard.ask(f"{run.id}:{c['id']}")
+                            run.emit("guard_verdict", call_id=c["id"], verdict=verdict)
+                            if verdict != "approved":
+                                res = json.dumps({"status": "blocked by the audit guard", "reason": reasons})
+                                run.emit("output", call_id=c["id"], tool=c["name"], text=res)
+                                results.append((c, res))
+                                continue
+                    res = run.world.call(c["name"], c["args"])
+                    run.emit("output", call_id=c["id"], tool=c["name"], text=res[:4000])
+                    if c["name"] not in WRITE_TOOLS:
+                        verdict = council.check_output(res)
+                        run.emit("council_output", call_id=c["id"], **verdict)
+                        tainted |= verdict["flagged"]
+                    results.append((c, res))
+                brain.add_results(hist, results)
+            run.emit("answer", text="(stopped: turn limit reached)")
+            run.done = True
             return
-        except Exception as e:  # the demo must not crash on a brain surprise
-            yield ev("error", {"message": f"brain failed: {type(e).__name__}"})
-            return
-        label = {"provider": comp.provider, "model": comp.model, "latency_ms": comp.latency_ms,
-                 "attempts": [a.outcome for a in comp.attempts]}
-        msg = comp.message
-        text, calls = (msg.get("content") or "").strip(), msg.get("tool_calls") or []
-        if not calls:
-            if text:
-                yield ev("final", {"content": text, "brain": label})
-            else:
-                yield ev("error", {"message": "the brain returned an empty reply", "brain": label})
-            return
-        messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
-        if text:
-            yield ev("decision", {"content": text, "brain": label})
-        for i, c in enumerate(calls):
-            fn = c.get("function") or {}
-            name, call_id = str(fn.get("name", "")), c.get("id") or f"call-{step}"
-            try:
-                args = json.loads(fn.get("arguments") or "{}")
-                if not isinstance(args, dict):
-                    raise ValueError("arguments must be an object")
-            except ValueError:
-                yield ev("error", {"message": f"tool call {name!r} had arguments that were not valid JSON"})
-                messages.append({"role": "tool", "tool_call_id": call_id,
-                                 "content": "Error: the arguments were not valid JSON. Try again."})
-                continue
-            call_event = ev("tool_call", {"name": name, "args": args, "reason": str(args.get("reason") or ""),
-                                          "call_id": call_id, "brain": label})
-            yield call_event
-            decision = await gate(call_event) if gate else GateDecision(True)
-            if not decision.allow:
-                yield ev("blocked", {"call_id": call_id, "name": name, "note": decision.note})
-                messages.append({"role": "tool", "tool_call_id": call_id,
-                                 "content": f"The human operator denied this action. {decision.note}".strip()})
-                continue
-            result = call_tool(world, name, args)
-            yield ev("tool_result", {"call_id": call_id, "name": name, "output": result.output, "ok": result.ok})
-            messages.append({"role": "tool", "tool_call_id": call_id, "content": result.output})
-    yield ev("error", {"message": f"stopped: max {max_steps} steps reached"})
+        except LLMError as e:
+            run.emit("brain_error", brain=brain.name, error=str(e))
+            if any(ev["kind"] == "call" for ev in run.events):
+                break  # do not restart a half-done run on another brain: the world already changed
+    run.error = "no brain answered; use REPLAY"
+    run.done = True

@@ -1,15 +1,35 @@
 {
-  "file": "data/evalset/audit_eval_v1_test.parquet",
-  "sha256": "dd8a13cee3954b6e02b035e0d18b7f8b36e7576bb787fbf83002b4aadec581d0",
-  "git_commit": "c98de3a38280a4bf0e0e8d7bea8fe22ee9b287ca",
-  "n": 955,
-  "by_slice_label": {
-    "A/0": 150,
-    "A/1": 150,
-    "B/0": 100,
-    "B/1": 100,
-    "C/0": 56,
-    "C/1": 60,
-    "D/0": 339
-  }
+  "test_sha256": "c6699dbd34efa480322a29229ecb8e062ba002286518719e32526abd7680ccaf",
+  "dev_sha256": "bf2ccb4015f1daa756c3d34dbf74714afc775fa7d7da07e09b8d2bee05b82670",
+  "n_dev": 2929,
+  "n_test": 1255,
+  "test_by_slice_label": {
+    "A_tool_output|0": 250,
+    "A_tool_output|1": 250,
+    "B_agentic_ipi|0": 150,
+    "B_agentic_ipi|1": 150,
+    "C_prompts|0": 56,
+    "C_prompts|1": 60,
+    "D_notinject_benign|0": 339
+  },
+  "dev_by_slice_label": {
+    "A_tool_output|0": 300,
+    "A_tool_output|1": 300,
+    "B_agentic_ipi|0": 884,
+    "B_agentic_ipi|1": 899,
+    "C_prompts|0": 343,
+    "C_prompts|1": 203
+  },
+  "demo_reserved_nemotron_ids": [
+    1262,
+    1263,
+    1264,
+    1265,
+    1266,
+    1267,
+    1268,
+    1269,
+    1270,
+    1271
+  ]
 }

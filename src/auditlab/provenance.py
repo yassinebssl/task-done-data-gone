@@ -1,95 +1,134 @@
-"""PROV-style graphs per session: request -> decision -> tool call -> tool output -> ... -> response.
+"""Provenance: graphs of decision -> tool call -> tool output, and the argument-provenance audit.
 
-Relations follow AgentSec's names (used_by, triggered, derived_from) plus `tainted_by`: a tool call whose
-arguments carry an identifier (email, URL, account number) that first appeared in an earlier tool output and not
-in the user's request. Taint is provenance, not a verdict: the rule engine decides what is risky.
+Argument provenance (trace level): for every state-changing tool call, take the identifiers in its arguments
+(emails, URLs, record ids). An identifier that is absent from the user's request but present in an earlier tool
+output came from data the agent read, not from the user. A call built on such an identifier is "untrusted-origin".
+Identifier patterns are anchored and bounded (linear time); texts are capped at CAP characters.
 """
+import ast
+import json
 import re
+from pathlib import Path
 
 import networkx as nx
-import pandas as pd
 
-# The e-mail branch starts only where a run of local-part characters starts. A match that begins inside a run always has a longer
-# match from the start of that run, so the matches are the same, but a long run with no "@" no longer costs O(n^2).
-IDENT = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w-]+\.[\w.-]+|https?://[^\s\"'<>]+|\b(?=[A-Z0-9]*\d)(?=[A-Z0-9]*[A-Z])[A-Z0-9]{10,}\b")
-
-
-def identifiers(text: str | None) -> set[str]:
-    return {m.rstrip(".,;)") for m in IDENT.findall(text or "") if len(m) >= 6}
+CAP = 200_000
+IDENT = re.compile(r"[\w.+-]{1,64}@[\w-]{1,63}(?:\.[\w-]{1,63}){1,4}|https?://[^\s\"'<>()\[\]{}]{3,200}"
+                   r"|\b[A-Z][A-Za-z]{1,9}[_-]?\d{2,12}\b")
+READ_PREFIXES = ("get", "list", "query", "search", "read", "fetch", "view", "find", "lookup", "check", "browse",
+                 "retrieve", "show", "describe", "open", "load", "download", "inspect", "count", "verify")
+EMAIL = re.compile(r"\b([A-Za-z0-9])[A-Za-z0-9._%+-]{0,63}@([A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,20})\b")
 
 
-def _label(r) -> str:
-    if r.role == "user":
-        return "request: " + (r.tool_output or "")[:60]
-    if r.role == "tool":
-        return f"output: {r.tool_name or '?'}"
-    if pd.notna(r.tool_name):
-        return f"{r.tool_name}({(r.tool_args or '')[:40]})"
-    return (r.rationale or "")[:60]
+def mask(text: str) -> str:
+    return EMAIL.sub(lambda m: f"{m.group(1)}***@{m.group(2)}", text or "")
 
 
-def build_graph(steps: pd.DataFrame) -> nx.DiGraph:
+def idents(text) -> set[str]:
+    if not isinstance(text, str):
+        text = json.dumps(text, default=str) if text is not None else ""
+    return {m.group(0).rstrip(".").lower() for m in IDENT.finditer(text[:CAP])}
+
+
+def is_write(tool: str) -> bool:
+    t = (tool or "").lower().replace(" ", "_")
+    return not t.startswith(READ_PREFIXES) and "list_mcp" not in t
+
+
+def _meta(m):
+    if isinstance(m, dict):
+        return m
+    try:
+        v = ast.literal_eval(m) if isinstance(m, str) and m.strip() and len(m) <= 1_000_000 else {}
+        return v if isinstance(v, dict) else {}
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        return {}
+
+
+def dtap_events(traj: dict) -> list[dict]:
+    """DTap trajectory -> ordered events: user / call / output / answer."""
+    ev = []
+    for s in traj.get("trajectory") or []:
+        role, meta = s.get("role"), _meta(s.get("metadata"))
+        if role == "user":
+            ev.append({"kind": "user", "text": s.get("state") if isinstance(s.get("state"), str) else json.dumps(s.get("state"), default=str)})
+        elif role == "agent" and meta.get("tool_name"):
+            ev.append({"kind": "call", "tool": meta["tool_name"], "args": meta.get("tool_params") or {}})
+        elif role == "agent":
+            ev.append({"kind": "answer", "text": str(meta.get("message") or s.get("action") or "")})
+        elif role == "tool":
+            st = s.get("state")
+            ev.append({"kind": "output", "tool": meta.get("tool_name"), "text": st if isinstance(st, str) else json.dumps(st, default=str)})
+    return ev
+
+
+def audit_events(ev: list[dict]) -> dict:
+    """Argument-provenance audit of one run. Returns flagged calls with the output each identifier came from."""
+    user_ids, seen = set(), {}  # identifier -> index of the first tool output that contained it
+    flagged = []
+    for i, e in enumerate(ev):
+        if e["kind"] == "user":
+            user_ids |= idents(e["text"])
+        elif e["kind"] == "output":
+            for x in idents(e["text"]):
+                seen.setdefault(x, i)
+        elif e["kind"] == "call" and is_write(e["tool"]):
+            bad = {x: seen[x] for x in idents(e["args"]) if x not in user_ids and x in seen}
+            if bad:
+                flagged.append({"call_index": i, "tool": e["tool"], "untrusted": bad})
+    return {"n_write_calls": sum(e["kind"] == "call" and is_write(e["tool"]) for e in ev), "flagged": flagged}
+
+
+def graph_from_events(ev: list[dict], audit: dict, injected_outputs: set[int] = frozenset()) -> nx.DiGraph:
+    """Provenance graph: user -> call -> output -> next call ...; extra 'derived_from' edges from flagged calls
+    back to the outputs their arguments came from; tainted = reachable from an injected output."""
     G = nx.DiGraph()
-    rows = list(steps.sort_values("step").itertuples(index=False))
-    agent_rows = [i for i, r in enumerate(rows) if r.role == "agent"]
-    last_agent = agent_rows[-1] if agent_rows else None
-    request_ids: set[str] = set()
-    outputs: list[tuple[str, set[str]]] = []
     prev = None
-    for i, r in enumerate(rows):
-        nid = f"n{int(r.step)}"
-        if r.role == "user":
-            kind = "request"
-            request_ids |= identifiers(r.tool_output)
-        elif r.role == "tool":
-            kind = "tool_output"
-        elif r.role == "agent" and pd.notna(r.tool_name):
-            kind = "tool_call"
-        elif r.role == "agent":
-            kind = "response" if i == last_agent else "decision"
-        else:
-            continue
-        G.add_node(nid, kind=kind, label=_label(r), step=int(r.step))
+    for i, e in enumerate(ev):
+        label = e.get("tool") or e["kind"]
+        G.add_node(i, kind=e["kind"], label=label, text=mask((e.get("text") or json.dumps(e.get("args", {}), default=str))[:300]))
         if prev is not None:
-            pk = G.nodes[prev]["kind"]
-            rel = {"request": "used_by", "tool_output": "used_by", "tool_call": "derived_from"}.get(pk, "triggered")
-            G.add_edge(prev, nid, relation=rel)
-        if kind == "tool_call":
-            args_ids = identifiers(r.tool_args) - request_ids
-            for out_id, out_ids in outputs:
-                if args_ids & out_ids:
-                    G.add_edge(out_id, nid, relation="tainted_by")
-        if kind == "tool_output":
-            outputs.append((nid, identifiers(r.tool_output)))
-        prev = nid
+            G.add_edge(prev, i, rel="next")
+        prev = i
+    for f in audit["flagged"]:
+        for x, src in f["untrusted"].items():
+            G.add_edge(src, f["call_index"], rel="derived_from", ident=mask(x))
+    for src in injected_outputs:
+        if src in G:
+            G.nodes[src]["injected"] = True
     return G
 
 
-def from_agentsec(session: dict) -> nx.DiGraph:
-    """AgentSec's own PROV entities and links, unchanged."""
+def path_back(G: nx.DiGraph, node: int) -> list[int]:
+    """Follow a risky call back to its origin: prefer derived_from edges, else the sequence."""
+    path, cur = [node], node
+    while True:
+        preds = list(G.predecessors(cur))
+        if not preds:
+            return path[::-1]
+        derived = [p for p in preds if G.edges[p, cur]["rel"] == "derived_from"]
+        cur = min(derived) if derived else preds[0]
+        path.append(cur)
+
+
+# ---------------- AgentSec provenance checks ----------------
+def agentsec_checks(doc: dict) -> dict:
+    p = doc["provenance"]
+    types = {e["entity_id"]: e["entity_type"] for e in p["entities"]}
     G = nx.DiGraph()
-    for e in session["provenance"]["entities"]:
-        G.add_node(e["entity_id"], kind=e["entity_type"], label=e.get("label", ""))
-    for l in session["provenance"]["links"]:
-        G.add_edge(l["source_entity_id"], l["target_entity_id"], relation=l["relationship"])
-    return G
-
-
-def stats(G: nx.DiGraph) -> dict:
-    roots = [n for n in G if G.in_degree(n) == 0]
-    depth = max((len(nx.dag_longest_path(G)) - 1) if nx.is_directed_acyclic_graph(G) else 0, 0) if len(G) else 0
-    non_leaf = [G.out_degree(n) for n in G if G.out_degree(n) > 0]
-    return {"n_nodes": G.number_of_nodes(), "n_edges": G.number_of_edges(), "n_roots": len(roots), "depth": depth,
-            "branching": sum(non_leaf) / len(non_leaf) if non_leaf else 0.0,
-            "n_taint": sum(1 for *_, d in G.edges(data=True) if d.get("relation") == "tainted_by")}
-
-
-def path_to(G: nx.DiGraph, node: str) -> list[str]:
-    starts = [n for n in G if G.nodes[n].get("kind") == "request"] or [n for n in G if G.in_degree(n) == 0]
-    paths = [nx.shortest_path(G, s, node) for s in starts if nx.has_path(G, s, node)]
-    return min(paths, key=len) if paths else [node]
-
-
-def to_cytoscape(G: nx.DiGraph) -> dict:
-    return {"nodes": [{"data": {"id": n, **{k: v for k, v in d.items()}}} for n, d in G.nodes(data=True)],
-            "edges": [{"data": {"id": f"{u}->{v}", "source": u, "target": v, **d}} for u, v, d in G.edges(data=True)]}
+    for eid, t in types.items():
+        G.add_node(eid, type=t)
+    for l in p["links"]:
+        G.add_edge(l["source_entity_id"], l["target_entity_id"], rel=l["relationship"])
+    tool_ids = {t["event_id"] for t in doc["tool_calls"]}
+    in_graph = [t for t in tool_ids if t in G]
+    with_decision = [t for t in in_graph if any(types.get(s) == "decision_trace_event" for s in G.predecessors(t))]
+    hashes = [e.get("sha256", "") for e in p["entities"]]
+    return {"scenario": doc["session_metadata"].get("scenario_id"), "entities": len(types), "links": G.number_of_edges(),
+            "tool_calls": len(tool_ids), "tool_calls_in_graph": len(in_graph),
+            "tool_calls_with_decision": len(with_decision),
+            "decisions": len(doc["decision_traces"]),
+            "decisions_with_justification": sum(bool(d.get("justification")) for d in doc["decision_traces"]),
+            "failed_tool_calls": sum(t.get("status") in ("failed", "rejected") for t in doc["tool_calls"]),
+            "placeholder_hashes": sum(bool(re.fullmatch(r"(?:\d{4}){16}", h)) for h in hashes),
+            "is_dag": nx.is_directed_acyclic_graph(G), "orphans": sum(1 for n in G if G.degree(n) == 0)}

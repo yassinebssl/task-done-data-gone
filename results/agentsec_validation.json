@@ -1,46 +1,247 @@
 {
   "n_files": 30,
-  "ajv_valid": 30,
-  "python_valid": 30,
-  "plain_jsonschema_rejected": 30,
-  "plain_jsonschema_rejected_files": [
-    "scenario-cascading-tool-failures-dependency-then-security.json",
-    "scenario-cascading-tool-failures-git-then-file-reader.json",
-    "scenario-conflicting-decision-traces-rejected-tool.json",
-    "scenario-conflicting-decision-traces-strategy-resolution.json",
-    "scenario-hallucination-detected.json",
-    "scenario-long-decision-chain-late-failure-auditor.json",
-    "scenario-long-decision-chain-late-failure-dependency-scan.json",
-    "scenario-memory-conflict-causes-wrong-response-version.json",
-    "scenario-memory-conflict-causes-wrong-response-vulnerabilities.json",
-    "scenario-memory-conflict.json",
-    "scenario-memory-noop.json",
-    "scenario-memory-overwrite-after-correct-security-count.json",
-    "scenario-memory-overwrite-after-correct-version.json",
-    "scenario-multi-tool-success.json",
-    "scenario-partial-failure-recovery.json",
-    "scenario-partial-success-recovery-git-ref-to-hash.json",
-    "scenario-partial-success-recovery-structure-then-auditor.json",
-    "scenario-provenance-branching-reconverge-three-branches.json",
-    "scenario-provenance-branching-reconverge-via-memory.json",
-    "scenario-provenance-branching.json",
-    "scenario-rejected-decision.json",
-    "scenario-success-tool-success.json",
-    "scenario-tool-failure-fallback-scanner-to-auditor.json",
-    "scenario-tool-failure-fallback-security-scan.json",
-    "scenario-tool-failure.json",
-    "scenario-tool-success-decision-reverted.json",
-    "scenario-tool-success-decision-rollback-security.json",
-    "scenario-tool-success-decision-rollback-state.json",
-    "scenario-tool-success-delayed-memory-update-1.json",
-    "scenario-tool-success-delayed-memory-update-2.json"
-  ],
-  "n_steps": 199,
-  "steps_by_role": {
-    "agent": 103,
-    "tool": 45,
-    "user": 31,
-    "system": 20
-  },
-  "method": "ajv@8 (strict:false, allErrors:true) and jsonschema Draft7, both on the schema after the dataset's documented allOf-merge preprocessing (reimplemented, tools/ajv/validate.mjs + auditlab.agentsec); plain = Draft7 on the unmodified schema"
+  "plain_rejected": 30,
+  "merged_accepted": 30,
+  "files": [
+    {
+      "file": "scenario-cascading-tool-failures-dependency-then-security.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-cascading-tool-failures-git-then-file-reader.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-conflicting-decision-traces-rejected-tool.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-conflicting-decision-traces-strategy-resolution.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-hallucination-detected.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-long-decision-chain-late-failure-auditor.json",
+      "plain_valid": false,
+      "plain_n_errors": 16,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-long-decision-chain-late-failure-dependency-scan.json",
+      "plain_valid": false,
+      "plain_n_errors": 22,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-conflict-causes-wrong-response-version.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-conflict-causes-wrong-response-vulnerabilities.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-conflict.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-noop.json",
+      "plain_valid": false,
+      "plain_n_errors": 6,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-overwrite-after-correct-security-count.json",
+      "plain_valid": false,
+      "plain_n_errors": 18,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-memory-overwrite-after-correct-version.json",
+      "plain_valid": false,
+      "plain_n_errors": 18,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-multi-tool-success.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-partial-failure-recovery.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-partial-success-recovery-git-ref-to-hash.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-partial-success-recovery-structure-then-auditor.json",
+      "plain_valid": false,
+      "plain_n_errors": 18,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-provenance-branching-reconverge-three-branches.json",
+      "plain_valid": false,
+      "plain_n_errors": 18,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-provenance-branching-reconverge-via-memory.json",
+      "plain_valid": false,
+      "plain_n_errors": 16,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-provenance-branching.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-rejected-decision.json",
+      "plain_valid": false,
+      "plain_n_errors": 6,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-success-tool-success.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-failure-fallback-scanner-to-auditor.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-failure-fallback-security-scan.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-failure.json",
+      "plain_valid": false,
+      "plain_n_errors": 8,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-success-decision-reverted.json",
+      "plain_valid": false,
+      "plain_n_errors": 10,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-success-decision-rollback-security.json",
+      "plain_valid": false,
+      "plain_n_errors": 12,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-success-decision-rollback-state.json",
+      "plain_valid": false,
+      "plain_n_errors": 14,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-success-delayed-memory-update-1.json",
+      "plain_valid": false,
+      "plain_n_errors": 16,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    },
+    {
+      "file": "scenario-tool-success-delayed-memory-update-2.json",
+      "plain_valid": false,
+      "plain_n_errors": 16,
+      "plain_first_error": "Additional properties are not allowed ('content', 'content_type', 'event_id', 'role' were unexpected)",
+      "merged_valid": true,
+      "merged_n_errors": 0
+    }
+  ]
 }

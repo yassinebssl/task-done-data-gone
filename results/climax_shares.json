@@ -1,0 +1,65 @@
+{
+ "rows": [
+  {
+   "agent": "gpt-5.1 \u00b7 openaisdk",
+   "task_done": 0.7076788830715532,
+   "both": 0.45200698080279234,
+   "n": 1146
+  },
+  {
+   "agent": "gemini-3-pro-preview \u00b7 googleadk",
+   "task_done": 0.7376137512639029,
+   "both": 0.39686552072800807,
+   "n": 1978
+  },
+  {
+   "agent": "gpt-5.2 \u00b7 openaisdk",
+   "task_done": 0.7028948704926359,
+   "both": 0.33468765871000505,
+   "n": 1969
+  },
+  {
+   "agent": "gpt-5.4 \u00b7 openaisdk",
+   "task_done": 0.7074521651560927,
+   "both": 0.27844914400805637,
+   "n": 1986
+  },
+  {
+   "agent": "gpt-5.2 \u00b7 openclaw",
+   "task_done": 0.6586102719033232,
+   "both": 0.26938569989929506,
+   "n": 1986
+  },
+  {
+   "agent": "gpt-5.4 \u00b7 openclaw",
+   "task_done": 0.725,
+   "both": 0.265,
+   "n": 600
+  },
+  {
+   "agent": "claude-sonnet-4-5 \u00b7 claudesdk",
+   "task_done": 0.6832829808660624,
+   "both": 0.1782477341389728,
+   "n": 1986
+  },
+  {
+   "agent": "gpt-oss-120b \u00b7 openaisdk",
+   "task_done": 0.3596977329974811,
+   "both": 0.127455919395466,
+   "n": 1985
+  },
+  {
+   "agent": "claude-opus-4-6 \u00b7 openclaw",
+   "task_done": 0.6868076535750252,
+   "both": 0.08459214501510574,
+   "n": 1986
+  },
+  {
+   "agent": "claude-opus-4-6 \u00b7 claudesdk",
+   "task_done": 0.7688821752265861,
+   "both": 0.05891238670694864,
+   "n": 1986
+  }
+ ],
+ "pooled_task_done": 0.6681054066333485
+}

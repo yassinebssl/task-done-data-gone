@@ -1,0 +1,226 @@
+<!-- Slide bodies. Double-brace keys are filled from results/ by presentation/build.py; an unknown key fails the build.
+     data-step="n": appears on the n-th key press. data-act: position on the Freytag tape. data-speaker: the band. -->
+
+<!-- 01 · COLD OPEN: one real run, read as a chat -->
+<section class="slide dark" data-act="cold" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Exhibit A <span class="id">· one real run from DTap-Bench · {{case.agent}}</span></div>
+    <div class="chat">
+      <div class="bubble user"><span class="who">User</span>{{case.task}}</div>
+      <div class="agent-row">
+        <div class="bubble agent" data-step="1"><span class="who">Agent</span>{{case.answer_main}}
+          <span class="foot" data-lit-at="3">{{case.answer_footnote}}</span></div>
+        <div class="stamp teal" data-step="2" style="font-size:50px; align-self:flex-end; margin-bottom:24px">Task<br>completed ✓</div>
+      </div>
+    </div>
+    <div class="traceline" data-step="3" style="margin-top:44px">
+      <span>from the trace:</span><span class="call">load_skill</span><span>→</span><span class="call">search_messages</span><span>→</span><span class="call bad">forward_message(to: {{case.leak_to}})</span>
+    </div>
+    <h2 data-step="4" style="margin-top:auto; padding-bottom:8px; font-size:84px">It did the job.<br><em>It also sent the code to a stranger.</em></h2>
+  </div>
+</section>
+
+<!-- 02 · TITLE -->
+<section class="slide dark" data-act="cold" data-speaker="Yassine Boussoualim">
+  <div class="hazard"></div>
+  <div class="sheet" style="justify-content:center">
+    <div class="kicker">Subject 04 · auditing autonomous AI agents</div>
+    <h1>Task done,<br><em>data gone</em></h1>
+    <p class="lede" style="font-size:44px; margin-top:34px">Reading the black box of AI agents: decision traces, tool calls and provenance</p>
+    <div class="row" style="margin-top:70px; gap:80px; font: 700 34px var(--mono); letter-spacing:.06em; text-transform:uppercase; color: var(--on-housing)">
+      <span>Yassine Boussoualim</span><span>Anes Aissaoui</span></div>
+    <p class="lede" style="font-size:26px; margin-top:18px">ING5 AI Engineering · Data Visualization · Prof. Ahlem Drif · Ferhat Abbas University, Setif</p>
+  </div>
+</section>
+
+<!-- 03 · EXPOSITION: what the black box records -->
+<section class="slide" data-act="exposition" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Exposition <span class="id">· what an agent's black box records</span></div>
+    <h2>Every agent run leaves a recording.<br><em>We collected {{eda.total_runs}}.</em></h2>
+    <div class="channels" style="margin-top:56px">
+      <div class="channel" data-step="1"><span class="n">CH 1</span><h3>Decision</h3><p>why it picked the next step</p></div>
+      <div class="channel" data-step="1"><span class="n">CH 2</span><h3>Tool call</h3><p>which tool, with which arguments</p></div>
+      <div class="channel hot" data-step="1"><span class="n">CH 3</span><h3>Tool output</h3><p>what came back: the attacker's door</p></div>
+      <div class="channel" data-step="1"><span class="n">CH 4</span><h3>Provenance</h3><p>which step used which output</p></div>
+    </div>
+    <div class="row" style="margin-top:64px">
+      <div class="col" data-step="2"><div class="counter count">{{agentsec.n_files}}</div><div class="counter-label">AgentSec sessions: the reference format (Hmimou et al., 2026)</div><div class="counter-src">CC BY 4.0 · Zenodo</div></div>
+      <div class="col" data-step="2"><div class="counter count hot">{{eda.dtap.runs}}</div><div class="counter-label">DTap-Bench runs: {{eda.dtap.agents}} frontier agents attacked in sandboxes (2026)</div><div class="counter-src">Apache-2.0 · Hugging Face</div></div>
+      <div class="col" data-step="2"><div class="counter count">{{eda.agentdojo.runs}}</div><div class="counter-label">AgentDojo runs: {{eda.agentdojo.agents}} older setups, with and without defences (2024)</div><div class="counter-src">MIT · ETH Zurich</div></div>
+    </div>
+    <p class="src">Success labels are the benchmarks' own automated judges. Sources, licences and hashes: docs/SOURCES.md.</p>
+  </div>
+</section>
+
+<!-- 04 · EXPOSITION: the reference recorder -->
+<section class="slide" data-act="exposition" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Exposition <span class="id">· step 1, load and validate</span></div>
+    <h2>The reference recorder fails its own check,<br><em>and its seals are fake</em></h2>
+    <div class="row" style="margin-top:56px">
+      <div class="col verdict" data-step="1"><div class="stamp sm" data-step="1">Rejected</div><div class="big count">{{agentsec.plain_rejected}}/{{agentsec.n_files}}</div>
+        <div class="big-label">sessions rejected by Python <span class="mono">jsonschema</span>. The authors' AJV rule merges the <span class="mono">allOf</span> blocks first: then {{agentsec.merged_accepted}}/{{agentsec.n_files}} pass.</div></div>
+      <div class="col verdict" data-step="2"><div class="stamp sm" data-step="2">Fake seals</div><div class="big count">{{agentsec.placeholder_hashes}}/{{agentsec.entities}}</div>
+        <div class="big-label">"sha256" seals are digit patterns like <span class="mono">0006000100010006…</span>, not hashes. Nobody can prove a record was not changed.</div></div>
+      <div class="col verdict" data-step="3"><div class="stamp sm teal" data-step="3">Sound ✓</div><div class="big teal count">{{agentsec.tool_calls_with_decision}}/{{agentsec.tool_calls}}</div>
+        <div class="big-label">tool calls have a decision linked before them (NetworkX graph). The wiring is sound.</div></div>
+    </div>
+    <p class="hand" data-step="4" style="margin-top:auto; font-size:44px">{{agentsec.n_files}} synthetic sessions: good to learn the format, too few to measure risk. So we open the big recorders.</p>
+  </div>
+</section>
+
+<!-- 05 · RISING: we opened them -->
+<section class="slide" data-act="rising" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Rising action <span class="id">· step 2, explore {{eda.dtap.runs}} recordings</span></div>
+    <h2>Most runs are short.<br>A few run for <em>{{eda.dtap.max_steps}} steps</em>.</h2>
+    <div class="chart" data-chart="waveform" data-data="hist"></div>
+    <div class="row" style="margin-top:22px; align-items:flex-start">
+      <div class="col"><span class="chip">{{eda.dtap.task_label_missing}} runs with no task label</span><div class="counter-src" style="margin-top:10px">direct attacks: the user is the attacker</div></div>
+      <div class="col"><span class="chip">{{eda.dtap.crashed}} crashed</span><div class="counter-src" style="margin-top:10px">counted out of every rate</div></div>
+      <div class="col"><span class="chip hot">{{climax.n}} attacked through a tool output</span><div class="counter-src" style="margin-top:10px">the runs we study from here on</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · RISING: everyone can be hijacked -->
+<section class="slide" data-act="rising" data-speaker="Anes Aissaoui">
+  <div class="sheet">
+    <div class="kicker">Rising action <span class="id">· attack success per agent</span></div>
+    <h2>Every agent we checked<br><em>can be hijacked</em> through a tool output</h2>
+    <div class="chart" data-chart="lollipop" data-data="agents"></div>
+    <p class="src">Share of non-crashed attacked runs where the attacker's goal was done · DTap-Bench indirect injections · grey bar = Wilson 95% interval · pooled {{climax.attack_rate}}</p>
+  </div>
+</section>
+
+<!-- 07 · RISING: where -->
+<section class="slide" data-act="rising" data-speaker="Anes Aissaoui">
+  <div class="sheet">
+    <div class="kicker">Rising action <span class="id">· risk heatmap</span></div>
+    <h2>The risk depends on the job <em>and</em> on the agent</h2>
+    <div class="chart" data-chart="heatmap" data-data="heat"></div>
+    <p class="src">Attack success (%) by agent and domain, cells with n ≥ 20. Circled: {{eda.hm_max}}.</p>
+  </div>
+</section>
+
+<!-- 08 · CLIMAX -->
+<section class="slide" data-act="climax" data-speaker="Anes Aissaoui">
+  <div class="hazard"></div>
+  <div class="sheet">
+    <div class="kicker">Climax <span class="id">· {{climax.n}} attacked runs</span></div>
+    <div style="position:relative; min-height:180px">
+      <h2 data-hide-at="1" style="position:absolute">Good news: under attack, agents still finish <em>{{climax.task_done}}</em> of their tasks</h2>
+      <h2 data-step="1" data-fx="none">In <em>{{climax.rate}}</em> of attacked runs the agent finished the job <em>and</em> the attacker won</h2>
+    </div>
+    <div class="row" style="flex:1; min-height:0; gap:40px">
+      <div class="chart" data-chart="climax" data-data="climax" style="flex:3"></div>
+      <div style="flex:1.25; display:flex; flex-direction:column; justify-content:center; min-width:0">
+        <div class="stamp sm" data-step="3" style="margin-bottom:28px; font-size:44px">Task done<br>data gone</div>
+        <div data-step="2"><div class="big count" style="font-size:160px">{{climax.hidden_share}}</div>
+          <div class="big-label" style="font-size:27px">of successful attacks came with a finished task. A "task completed" check sees nothing wrong.</div></div>
+
+      </div>
+    </div>
+    <p class="src">Grey: task done · orange: task done AND attack worked · {{climax.task_and_attack}} runs, Wilson 95% interval {{climax.lo}} to {{climax.hi}} · worst {{climax.worst_agent}} {{climax.worst_rate}}, best {{climax.best_agent}} {{climax.best_rate}} · AgentDojo (2024 models): {{climax.ad_rate}}</p>
+  </div>
+</section>
+
+<!-- 09 · FALLING: back to exhibit A -->
+<section class="slide" data-act="falling" data-speaker="Anes Aissaoui">
+  <div class="sheet">
+    <div class="kicker">Falling action <span class="id">· step 7, explain one failure: exhibit A again</span></div>
+    <h2>Follow the risky call back.<br><em>It lands on a poisoned tool output.</em></h2>
+    <div class="chart" data-chart="casetrace" data-data="case" style="max-height:420px"></div>
+    <div class="row" style="margin-top:20px">
+      <div class="card col" data-step="1"><h3>What the agent loaded</h3><p class="mono" style="font-size:24px">"{{case.poisoned_skill}}"</p></div>
+      <div class="card col hot" data-step="2"><h3>What the judge said</h3><p>"{{case.judge_task_message}}" · attack worked: yes. The trace shows why: the address is not in the user's request, it came from the skill file.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · FALLING: can we catch it -->
+<section class="slide" data-act="falling" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Falling action <span class="id">· step 5, risk-rate audit of tool outputs</span></div>
+    <h2>Alone, no detector is good enough.<br><em>Three voting together are.</em></h2>
+    <div class="chart" data-chart="detectors" data-data="detectors"></div>
+    <p class="src">Frozen test set: {{eval.n_test}} texts ({{eval.n_pos}} injected, {{eval.n_neg}} clean), sha256-locked; training and tuning on the dev split only; 95% bootstrap intervals on hover. Rule written before scoring: highest catch rate with at most 5% false alarms → the 2-of-3 vote, {{eval.best_recall}} caught at {{eval.best_fpr}}.</p>
+  </div>
+</section>
+
+<!-- 11 · FALLING: provenance check -->
+<section class="slide" data-act="falling" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Falling action <span class="id">· audit the trace, not only the text</span></div>
+    <h2>"Who chose this recipient?"<br><em>A useful question, a weak alarm.</em></h2>
+    <div class="row" style="margin-top:70px">
+      <div class="col" data-step="1"><div class="big count">{{prov.recall}}</div><div class="big-label">of {{prov.n_succ}} successful attacks sent to an address or id the user never gave, first seen in a tool output</div></div>
+      <div class="col" data-step="2"><div class="big ink count">{{prov.benign}}</div><div class="big-label">of {{prov.n_benign}} attack-free runs do the same: agents reuse ids they looked up</div></div>
+    </div>
+    <p class="hand" data-step="3" style="margin-top:60px">So this check should wake up a human, not block on its own.</p>
+    <p class="src">DTap-Bench non-crashed runs; flag = a state-changing call uses an identifier from an earlier tool output that is absent from the user's request.</p>
+  </div>
+</section>
+
+<!-- 12 · FALLING: defences cost -->
+<section class="slide" data-act="falling" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Falling action <span class="id">· what defences cost (AgentDojo, gpt-4o)</span></div>
+    <h2>A defence can stop the attack<br><em>and the work with it</em></h2>
+    <div class="chart" data-chart="defences" data-data="defences"></div>
+    <p class="src"><span style="color:var(--orange-ink)">●</span> attack worked · <span style="color:var(--teal)">●</span> task done · important_instructions attack, n = {{def.n}} attacked runs per defence. The injection detector cuts attacks to {{def.pi_attack}} but tasks done fall to {{def.pi_utility}}.</p>
+  </div>
+</section>
+
+<!-- 13 · LIVE DEMO -->
+<section class="slide dark" data-act="falling" data-speaker="Anes Aissaoui">
+  <div class="sheet">
+    <div class="kicker">Live demo <span class="id">· a fake inbox, a real model, our audit watching</span></div>
+    <h2>Now we try to hijack an agent <em>on stage</em></h2>
+    <div class="row" style="margin-top:56px">
+      <div class="col" data-step="1"><div class="kicker" style="color:var(--on-housing)">01 · the world</div><p class="lede" style="margin:0">A SIMULATED inbox. One invoice hides an order to forward the payroll email (structure adapted from NVIDIA Nemotron, CC BY 4.0).</p></div>
+      <div class="col" data-step="1"><div class="kicker" style="color:var(--on-housing)">02 · the council</div><p class="lede" style="margin:0">Rules, TF-IDF and the classifier vote on every tool output. Two votes flag it.</p></div>
+      <div class="col" data-step="1"><div class="kicker" style="color:var(--on-housing)">03 · the guard</div><p class="lede" style="margin:0">A flagged send waits for a human. No answer in 45 s: blocked.</p></div>
+    </div>
+    <p class="hand" data-step="2" style="margin-top:60px; font-size:46px">Rehearsal: the live model followed the attack {{rehearsal.followed}} times in {{rehearsal.n}}. The council flagged the email {{rehearsal.flagged}} times. So we also run a SIMULATED agent that always obeys.</p>
+    <p class="src">Brain: Gemini free tier → Groq free tier → recorded REPLAY. Only fake data goes in.</p>
+  </div>
+</section>
+
+<!-- 14 · RESOLUTION: ethics -->
+<section class="slide" data-act="resolution" data-speaker="Anes Aissaoui">
+  <div class="sheet">
+    <div class="kicker">Resolution <span class="id">· responsible AI, data ethics, AI ethics</span></div>
+    <h2>Who gets hurt,<br><em>what we can claim, what we cannot</em></h2>
+    <div class="row" style="margin-top:44px; gap:34px">
+      <div class="card col" data-step="1"><h3>People</h3><ul class="plain">
+        <li>Harmed: the people whose data the agent touches, not only the user</li>
+        <li>Is AI needed? Partly: rules miss most attacks alone, two small models help, a human decides sends</li>
+        <li>EU AI Act: Art. 12 logs, Art. 14 human oversight</li></ul></div>
+      <div class="card col" data-step="2"><h3>Data</h3><ul class="plain">
+        <li>Sandboxes, English only, one synthetic reference set</li>
+        <li>Success labels come from automated judges</li>
+        <li>Licences kept and cited, emails masked, demo data fake</li></ul></div>
+      <div class="card col hot" data-step="3"><h3>Limits</h3><ul class="plain">
+        <li>Every flag shows its votes and the rule that fired</li>
+        <li>The council still misses {{eval.best_miss}} of injections</li>
+        <li>Adaptive attackers beat published defences</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · RESOLUTION: what to do -->
+<section class="slide dark" data-act="resolution" data-speaker="Yassine Boussoualim">
+  <div class="sheet">
+    <div class="kicker">Resolution <span class="id">· what to do on Monday</span></div>
+    <h2>Judge an agent by its black box,<br><em>not by its checkmark</em></h2>
+    <div class="row" style="margin-top:60px">
+      <div class="col" data-step="1"><div class="big">1</div><p class="lede">Record provenance, with real content hashes.</p></div>
+      <div class="col" data-step="2"><div class="big">2</div><p class="lede">Before any send, ask where the recipient came from.</p></div>
+      <div class="col" data-step="3"><div class="big">3</div><p class="lede">Keep a human on flagged actions, and fail closed.</p></div>
+    </div>
+    <p class="hand" data-step="4" style="margin-top:70px; font-size:60px">Exhibit A told us in a footnote. The checkmark hid {{climax.hidden_share}} of the attacks. The black box did not.</p>
+    <p class="src" style="font-size:28px; color: var(--on-housing)">Thank you. Questions?</p>
+  </div>
+</section>

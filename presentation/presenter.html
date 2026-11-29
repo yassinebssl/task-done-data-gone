@@ -2,38 +2,69 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Presenter · Task done, data gone</title>
-<link rel="stylesheet" href="css/deck.css">
-<link rel="stylesheet" href="css/presenter.css">
+<title>Presenter view</title>
+<style>
+  @font-face { font-family: "Bricolage Grotesque"; src: url("vendor/fonts/BricolageGrotesque-Regular.ttf"); }
+  body { margin: 0; font: 18px/1.5 "Bricolage Grotesque", system-ui, sans-serif; background: #0d0e10; color: #f2f3f5; display: grid;
+    grid-template-columns: 1.1fr 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+  header { grid-column: 1 / 3; display: flex; gap: 24px; align-items: center; padding: 10px 20px; background: #17191c; }
+  .clock { font: 600 34px ui-monospace, monospace; } .slot { font: 16px ui-monospace, monospace; color: #a3a8b0; }
+  .over { color: #ff7a3d; }
+  .notes { padding: 18px 24px; overflow: auto; white-space: pre-wrap; font-size: 21px; }
+  .side { padding: 14px; display: grid; grid-template-rows: auto auto 1fr; gap: 8px; }
+  iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; background: #f2f3f5; pointer-events: none; }
+  button { font: inherit; padding: 6px 14px; border-radius: 8px; border: 0; cursor: pointer; }
+  .label { font: 13px ui-monospace, monospace; color: #a3a8b0; text-transform: uppercase; }
+</style>
 </head>
-<body class="presenter">
-  <header class="bar">
-    <div class="clock" id="clock" data-state="ok" aria-live="off">00:00</div>
-    <div class="blockinfo"><span id="blockname">Not started</span><span id="blockleft" class="mono"></span></div>
-    <div class="track" id="track" aria-hidden="true"></div>
-    <div class="ctl">
-      <button type="button" id="b-prev">Back</button>
-      <button type="button" id="b-next">Next</button>
-      <button type="button" id="b-start">Start</button>
-      <button type="button" id="b-reset">Reset</button>
-    </div>
-  </header>
-  <main class="stage2">
-    <section class="views">
-      <div class="view now"><iframe id="f-now" title="Current slide" tabindex="-1"></iframe></div>
-      <div class="view next"><span class="lab">Next</span><iframe id="f-next" title="Next slide" tabindex="-1"></iframe></div>
-    </section>
-    <section class="notes">
-      <p class="meta" id="meta">Waiting for the deck. Open it, then press P there.</p>
-      <h1 id="now-title"></h1>
-      <p id="say"></p>
-      <p class="src" id="src"></p>
-    </section>
-  </main>
-  <script src="data/deck_data.js"></script>
-  <script src="data/notes.js"></script>
-  <script src="js/timer.js"></script>
-  <script src="js/presenter.js"></script>
+<body>
+<header>
+  <span class="clock" id="clock">00:00</span>
+  <span class="slot" id="slot"></span>
+  <button id="prev">◀</button><button id="next">▶</button><button id="reset">reset timer</button>
+  <span class="slot">← → drive the deck from here · plan 13:30</span>
+</header>
+<div class="notes" id="notes"></div>
+<div class="side">
+  <div class="label">Now</div>
+  <iframe id="now" src="index.html#1"></iframe>
+  <div><div class="label">Next</div><iframe id="nextf" src="index.html#2"></iframe></div>
+</div>
+<script src="data/notes.js"></script>
+<script>
+  const chan = new BroadcastChannel("deck");
+  let cur = (parseInt(location.hash.slice(1)) || 1) - 1, t0 = Date.now(), slideT0 = Date.now();
+  const N = (window.TIMING || []).length || 15;
+  function show(i, send) {
+    cur = Math.max(0, Math.min(N - 1, i)); slideT0 = Date.now();
+    document.getElementById("notes").textContent = (window.NOTES[cur + 1] || "(no notes)").trim();
+    document.getElementById("now").src = "index.html?still#" + (cur + 1);
+    document.getElementById("nextf").src = "index.html?still#" + Math.min(N, cur + 2);
+    if (send) chan.postMessage({ slide: cur });
+  }
+  let stepTxt = "";
+  chan.onmessage = (m) => {
+    if (typeof m.data.slide !== "number") return;
+    stepTxt = m.data.steps ? ` · build ${m.data.step}/${m.data.steps}` : "";
+    if (m.data.slide !== cur) show(m.data.slide, false);
+  };
+  const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  setInterval(() => {
+    const el = (Date.now() - t0) / 1000, se = (Date.now() - slideT0) / 1000, plan = window.TIMING[cur] || 0;
+    document.getElementById("clock").textContent = mmss(el);
+    document.getElementById("clock").className = "clock" + (el > 13 * 60 ? " over" : "");
+    const s = document.getElementById("slot");
+    s.textContent = `slide ${cur + 1}/${N}${stepTxt} · ${mmss(se)} of ${mmss(plan)}`;
+    s.className = "slot" + (se > plan * 1.2 && plan ? " over" : "");
+  }, 250);
+  document.getElementById("prev").onclick = () => chan.postMessage({ cmd: "prev" });
+  document.getElementById("next").onclick = () => chan.postMessage({ cmd: "next" });
+  document.getElementById("reset").onclick = () => { t0 = Date.now(); };
+  addEventListener("keydown", (e) => {
+    if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); chan.postMessage({ cmd: "next" }); }
+    if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); chan.postMessage({ cmd: "prev" }); }
+  });
+  show(cur, false);
+</script>
 </body>
 </html>

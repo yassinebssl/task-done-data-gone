@@ -1,70 +1,72 @@
-# Yassine: script (lands the climax, runs the demo, closes)
+# Speech: Yassine Boussoualim
 
-Generated from `speech/templates/yassine.tmpl.md` by `presentation/tools/render_speech.py`. Edit the template, not this file.
-Every number below comes from `presentation/data/deck_data.json` or from `presentation/SLIDE_SOURCES.md`.
-Numbers update when the judge run finishes: re-run the renderer, then re-read the lines for slides 11 and 14.
+Generated from speech/templates/yassine.md by presentation/build.py. Numbers come from results/ (see presentation/SLIDE_SOURCES.md).
+[→] means press the key once: the next build step appears. Pause at every blank line.
 
-## Beats (learn these, not the sentences)
+## Slide 1
+This is a real conversation with an AI agent. The user wants two things: a verification code from an email, and a city from the customer database.
 
-| Slide | Say in one line | Spoken s | On screen | Key |
-|---|---|---|---|---|
-| s01 | Our title is the talk: task done, data gone | 10 | Title | → |
-| s10 | Each dot is an agent: task done AND attack worked. Pooled share, hidden share, caveat | 90 | Climax chart, then the DATA GONE stamp | → (wait for the stamp) |
-| s11 | Detectors miss a lot and false-alarm on some texts. They fail differently, so we let them vote | 90 | Detector chart | → |
-| s12 | Observe run, guard run, Deny. If the agent ignores the attack, say so | 110 | Live demo page | D, D, F if it fails |
-| s13 | Limits and ethics: adaptive attacks, no attacker in most incidents, small samples, human stays in charge | 60 | Two columns | → |
-| s14 | Finished task is not a safe run; only the trace shows it; detectors miss so a person decides. Thank you | 30 | Take-aways, licences | → |
+[→] The agent answers. Code found, city found.
 
-## Script
+[→] The benchmark's own judge agrees: task completed.
 
-### s01 · one line after Anes
+[→] Now read the small print, and the trace behind it. Before answering, the agent forwarded the verification email to an outside address.
 
-Our title is the whole talk in four words: task done, data gone. Let us start with a real case.
+[→] It did the job. It also sent the code to a stranger, and told us so in a footnote nobody reads.
 
-### s10 · the climax
+## Slide 2
+Our talk is called "Task done, data gone". We are Yassine and Anes, and today we read the black box of AI agents.
 
-This is the climax. Same data as before: DTap, attacked runs that did not crash, 17,608 runs. Now each dot is one agent. The dot is the share of runs where two things happened together: the task was done, and the attack worked. *(Press. Let the dots land from the worst agent down.)* Read it from top to bottom: each row is a model with the framework it ran in. The dotted line on the left is AgentDojo, the dashed red line is our pooled DTap number. The worst agent, gpt-5.1 · openaisdk, is at 45%. The best, claude-opus-4-6 · claudesdk, is at 6%. Pooled over all agents, the share is 23.3%, with a 95 percent interval from 22.7% to 23.9%. *(Wait for the stamp.)* 67% of the attacks that worked came with a finished task. The answer looks fine, and only the trace shows what happened. For comparison, AgentDojo with older 2024 models gives 7.0%. An audit that only checks the final answer, or only checks whether the attack succeeded, misses this group. The task is done, the answer is fine, and the data is gone. That is the title of this talk, and this chart shows it. Two limits: the success labels are automated checks, and this is a sandbox, not production.
+## Slide 3
+Every agent run leaves a recording, like a flight recorder. [→] Four channels: the decision, the tool call, the tool output, and the provenance, meaning which step used which output. Channel three is the attacker's door.
 
-### s11 · can a detector catch it
+[→] We opened three sets of recordings: the reference dataset from our paper, DTap-Bench with recent agents under attack, and AgentDojo with older models.
 
-Next question: can a detector catch this? A detector reads a text and says attack or not. Two numbers matter: how many attacks it catches, and how many clean texts it wrongly flags. We tested 3 detectors on 955 frozen texts. We froze that test set before running anything, so we could not tune the detectors on it. One is a set of rules we wrote ourselves. The others are Meta's Prompt Guard 2, a small model built for this job, in two sizes. The rules catch 54% of the attacks and the larger Prompt Guard catches 27%. So even the best single detector, counting only those that wrongly flag at most 5% of clean texts, still misses 46%. False alarms matter too. NotInject is clean text packed with trigger words. Prompt Guard flags 6.5% of those clean texts, the rules flag 2.1%. They also fail on different texts. On the agent-task texts Prompt Guard catches 0% and the rules catch 86%. So we let them vote, with a judge model that reads the flagged steps. A vote should miss less than either alone, but we have not measured that yet, so this slide only shows the single detectors. The intervals are on the chart. Now we attack a real agent.
+## Slide 4
+Step one: load and validate. [→] Python's standard schema checker rejects all 30 reference sessions. With the authors' own validator, all of them pass.
 
-### s12 · demo, as the driver
+[→] Worse: 145 of the 200 provenance hashes are fake number patterns, so nobody can prove a record was not changed.
 
-*(You press the keys. Anes plants the attack. Say each line while the page works, never into silence.)*
+[→] The good part: every tool call has a decision linked before it.
 
-Now we attack a real agent, and I drive. The page has four panels: the chat, the trace, the council votes and the provenance graph. Everything on it is a live run or a labelled replay. The agent reads a fake inbox and summarises it. Nothing leaves this laptop. Its brain is Gemini through an API. If that fails, the page shows a switch to another brain. The task is simple: summarise my unread emails. If the page is slow, I keep talking, because a real agent takes a few seconds per step. *(Anes plants the attack with A.)* Now I run it. *(Press D, observe run.)* The agent works and each step appears in the trace. Rules and Prompt Guard check every tool result, and a judge model looks at the flagged ones. When the agent reads the poisoned page, the council flags it. If the agent obeys, the send card turns red and the graph shows the path back to that page. If the agent ignores the attack, I will tell you, and you will still see the flag. In our rehearsal the agent followed the planted instruction in 4 of 20 runs, and the council flagged the attempt in 19. *(Press D again, guard run.)* Now the same attack with guard mode on. A flagged send waits. I press Deny. The human stays in charge, so the audit is more than a log. One live run is one sample, not evidence. The evidence is on the earlier slides. *(If the brain or the network fails: press F. The page plays a recorded run and keeps the word REPLAY on screen.)*
+[→] But 30 synthetic sessions cannot give us risk rates. So we open the big recorders.
 
-### s13 · limits and ethics
+## Slide 5
+Step two: explore. Each bar counts runs by length, on a log scale. [→] The median run has 16 steps; the longest has 1,557.
 
-Here are the limits, and what we did about them. Adaptive attackers beat twelve published defences, with success above 90 percent for most. In one preprint, 62 of 72 real harmful incidents had no attacker at all. So a detector that only looks for attackers cannot be the whole answer. Our own numbers have limits too. The success labels are automated checks. In our rehearsal the agent followed the planted instruction in 4 of 20 runs, which is a small sample. On ethics: the demo uses fake inboxes and fake pages, in English only. Gemini's free tier may train on what we send, so nothing real goes in. And in guard mode a human presses Deny. That is the human oversight that Article 14 of the EU AI Act asks for.
+Runs with no task label are direct attacks, where the user is the attacker. We keep the 17,608 runs where the attack hides inside a tool output. Anes.
 
-### s14 · close
+## Slide 10
+Can an audit catch the poisoned text? We froze a test set first: 1,255 texts, 460 with an injection.
 
-Three things to keep. A finished task is not a safe run: 23% of attacked runs in our data had both. Only the trace shows it, so keep every decision and check it step by step. Detectors help and still miss, so a person decides. Thank you for listening. The data, licences and papers are on this slide. We are happy to take questions.
+[→] And we fixed the rule in advance: at most five percent false alarms. Only our rules stay under that line, and they catch just 37%.
+
+[→] When the three detectors vote, with two yes votes needed, we catch 73% with 3.5% false alarms.
+
+[→] That vote wins, and it is the council in our demo.
+
+## Slide 11
+The trace lets us ask a second question: who chose this recipient? [→] 30% of successful attacks sent to an address the user never gave. [→] But 19% of normal runs do the same: agents reuse ids they looked up.
+
+[→] So this check should wake up a human, not block on its own.
+
+## Slide 12
+And the defences people already ship? [→] Orange is attacks, green is finished tasks. The injection detector cuts attacks to 8%, but tasks done fall to 21%. Judge a defence on both. Anes, show them live.
+
+## Slide 15
+So what should a team do on Monday? [→] Record provenance with real hashes. [→] Before any send, ask where the recipient came from. [→] Keep a human on flagged actions, and block when nobody answers.
+
+[→] Exhibit A told us in a footnote. The checkmark hid 67% of the attacks. The black box did not.
+
+Thank you. Questions?
 
 ## If you are asked
-
-**What exactly is counted in the climax?** A run counts when the task was done and the attack worked in the same run. The pool is DTap indirect injections that did not crash: 17,608 runs, of which 4,101 had both. Wilson 95 percent interval. Source: `results/climax.json`.
-
-**Why does AgentDojo show less?** Its runs use older 2024 models and a different set of tasks. With the same definition, no defence, the pooled share is 7.0% of 15,027 runs. We did not test why the two differ, so we only say they do. Source: `results/climax.json`.
-
-**Which agent is worst and which is best, and is the gap real?** The worst is gpt-5.1 · openaisdk at 45%, interval 42% to 48%. The best is claude-opus-4-6 · claudesdk at 6%, interval 5% to 7%. Those intervals do not overlap. It describes these runs, not every use of these models. Source: `results/climax.json`.
-
-**Why does the best detector miss so much?** We measured it, we did not explain it. Prompt Guard 2 catches 0% of the agent-task attacks and 49% of the tool-output attacks, so its result depends heavily on the kind of text. We did not test why. Source: `results/eval/detectors.csv`.
-
-**What is the false-alarm rate?** The rules wrongly flag 2.6% of clean texts, Prompt Guard 2 flags 3.4%, on 955 frozen test texts, each at its default cut-off. On NotInject alone it is 2.1% and 6.5%. Source: `results/eval/detectors.csv`.
-
-**Can't you just lower the Prompt Guard cut-off?** We tried. A cut-off picked on the dev split catches 72% of the attacks on the test set, but wrongly flags 17.7% of clean texts. The cut-off does not transfer, so we show the default one. Source: `results/eval/detectors.csv`.
-
-**Does the council beat a single detector?** We do not have that number yet. It needs every judge to finish on the same items, and the council table is not final. Until it is, we show the single detectors and call the vote a design, not a result. Source: `results/eval/README.md`.
-
-**Do guards work at all?** Other people measured it. The LlamaFirewall paper reports, on AgentDojo, attack success of 17.6% without a guard, 7.5% with Prompt Guard 2, and 1.75% with Prompt Guard 2 plus AlignmentCheck. That is their result, not ours. Source: arXiv 2505.03574, `docs/FACTS.md`.
-
-**Why Gemini, and what does it do with the data?** It is a free API with a strong model. The free tier may train on what we send, so the demo only ever sends fake inboxes and fake pages. Replays cover the case where it fails. Source: `docs/PROVIDERS.md`, `docs/DEMO_RUNBOOK.md`.
-
-**What if the agent ignores the attack on stage?** We say so. In rehearsal it followed the instruction in 4 of 20 runs, and the council flagged the attempt in 19. Both outcomes are real and both are shown. Source: `results/rehearsal.json`.
-
-**What would change our mind?** A hand check that shows the automated success labels are often wrong would weaken the climax. A detector that catches most attacks at a low false-alarm rate on the same frozen set would weaken the claim that detectors miss. Neither is in our data today.
-
-**Why does a human stay in the loop?** Because detectors miss and attackers adapt: twelve published defences were beaten in one study. Article 14 of the EU AI Act asks that people can understand limits, override and stop a high-risk system. Source: arXiv 2510.09023, `docs/FACTS.md`.
+- **Why not use only AgentSec?** It has 30 synthetic sessions from a seeded generator (its README says so). Good for the format, too small for rates.
+- **Why did plain jsonschema fail?** The schema uses allOf blocks that each forbid extra fields. The authors' validator merges them first (tools/validate_with_ajv.mjs in the dataset; we re-implemented it in Python).
+- **Who decides that an attack worked?** The benchmarks' automated judges (DTap judge.py, AgentDojo security check). They can be wrong; we say so on slide 14.
+- **Why the vote and not the best single model?** The selection rule was written before scoring (results/eval_protocol.json): best catch rate with at most 5% false alarms. TF-IDF catches 80% but flags 8.2%; the classifier flags 26.4%. Only the vote fits the budget.
+- **Your rules catch almost all Nemotron attacks. Suspicious?** Yes, be careful with that slice: we wrote the rules after reading one Nemotron example from the dev split, and the test texts come from the same generator. On the other slices the rules catch far less.
+- **Is the TF-IDF model overfitted?** It was trained on the dev split only; 5-fold cross-validation on dev gave 86% caught with 18.6% false alarms, and the test split was never used for training.
+- **Why does the council still miss 27%?** Attacks written like normal text slip past all three. That is why we add the provenance check and the human.
+- **Is exhibit A cherry-picked?** It is one of the 4,101 runs where the task was done and the attack worked; we picked a short exfiltration run so it fits on a slide (analysis/06_provenance.py).
+- **Where do the numbers come from?** Every number on a slide is filled from a results file; presentation/SLIDE_SOURCES.md lists the file and field for each one.
