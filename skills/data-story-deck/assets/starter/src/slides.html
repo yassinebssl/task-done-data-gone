@@ -1,0 +1,66 @@
+<!-- Slide bodies. Double-brace keys are filled from results/ by build.py (an unknown key fails the build).
+     data-step="n": appears on the n-th key press. data-act: position on the story tape. data-speaker: the name in the band.
+     .dark = the near-black housing, no sheet. Default = the light evidence sheet on the housing. -->
+
+<!-- 01 · TITLE (cold open act) -->
+<section class="slide dark" data-act="cold" data-speaker="Speaker A">
+  <div class="hazard"></div>
+  <div class="sheet" style="justify-content:center">
+    <div class="kicker">Course · subject</div>
+    <h1>{{title}}</h1>
+    <p class="lede" style="font-size:44px; margin-top:34px">One-sentence promise of the talk, in plain words</p>
+    <p class="lede" style="font-size:26px; margin-top:18px">Speaker A · Speaker B · Course · Professor · University</p>
+  </div>
+</section>
+
+<!-- 02 · COLD OPEN: one concrete case, revealed line by line -->
+<section class="slide dark" data-act="cold" data-speaker="Speaker A">
+  <div class="sheet">
+    <div class="kicker">Exhibit A <span class="id">· one real case</span></div>
+    <div class="chat">
+      <div class="bubble user"><span class="who">User</span>{{case.task}}</div>
+      <div class="agent-row">
+        <div class="bubble agent" data-step="1"><span class="who">System</span>Done. Everything you asked for.</div>
+        <div class="stamp safe" data-step="1" style="font-size:50px; align-self:flex-end; margin-bottom:24px">{{case.outcome}} ✓</div>
+      </div>
+    </div>
+    <h2 data-step="2" style="margin-top:auto; padding-bottom:8px; font-size:84px">It did the job.<br><em>{{case.twist}}</em></h2>
+  </div>
+</section>
+
+<!-- 03 · RISING ACTION: the scale, three counters -->
+<section class="slide" data-act="rising" data-speaker="Speaker A">
+  <div class="sheet">
+    <div class="kicker">Rising action <span class="id">· what we measured</span></div>
+    <h2>Most runs finish the job,<br><em>and some do damage too</em></h2>
+    <div class="row" style="margin-top:70px">
+      <div class="col" data-step="1"><div class="big ink count">{{overall.runs}}</div><div class="big-label">runs examined</div></div>
+      <div class="col" data-step="2"><div class="big safe count">{{overall.base_pct}}</div><div class="big-label">finished the task</div></div>
+      <div class="col" data-step="3"><div class="big count">{{overall.hot_pct}}</div><div class="big-label">finished it and did the damage</div></div>
+    </div>
+    <p class="src">Source: results/example.json. Always print n, the interval and the validation method next to a rate.</p>
+  </div>
+</section>
+
+<!-- 04 · CLIMAX: ONE chart, built in two steps (grey population, then the part that matters) -->
+<section class="slide" data-act="climax" data-speaker="Speaker B">
+  <div class="sheet">
+    <div class="kicker">Climax <span class="id">· the one chart</span></div>
+    <h2>Even the best group has <em>{{best.hot_pct}}</em></h2>
+    <div class="chart" data-chart="climax" data-data="climax"></div>
+    <p class="src"><span style="color:var(--alert-ink)">●</span> part that matters · <span style="color:var(--grey)">●</span> whole population · n = {{overall.runs}}. Hover a bar for its exact value.</p>
+  </div>
+</section>
+
+<!-- 05 · RESOLUTION: what to do -->
+<section class="slide" data-act="resolution" data-speaker="Speaker B">
+  <div class="sheet">
+    <div class="kicker">Resolution <span class="id">· what to do on Monday</span></div>
+    <h2>Three things you can do<br><em>starting now</em></h2>
+    <div class="row" style="margin-top:56px; gap:34px">
+      <div class="card col" data-step="1"><h3>Log</h3><p>Keep the full trace, not only the final answer.</p></div>
+      <div class="card col" data-step="2"><h3>Check</h3><p>Verify the evidence behind each risky step.</p></div>
+      <div class="card col hot" data-step="3"><h3>Hold</h3><p>Keep a human on the step that cannot be undone.</p></div>
+    </div>
+  </div>
+</section>

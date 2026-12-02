@@ -2,6 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     { "name": "demo", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["-m", "auditlab.live", "--port", "8020"], "port": 8020 },
-    { "name": "deck", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["-m", "http.server", "8030", "-b", "127.0.0.1", "-d", "presentation"], "port": 8030 }
+    { "name": "deck", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["-m", "http.server", "8030", "-b", "127.0.0.1", "-d", "presentation"], "port": 8030 },
+    { "name": "deck-alt", "runtimeExecutable": ".venv/bin/python", "runtimeArgs": ["-m", "http.server", "8031", "-b", "127.0.0.1", "-d", "presentation"], "port": 8031, "autoPort": false }
   ]
 }

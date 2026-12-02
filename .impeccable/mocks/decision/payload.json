@@ -1,0 +1,46 @@
+{
+  "title": "Live demo page: choose the composition",
+  "question": "Same world as the deck (green desk, ruled analysis paper, graphite, blue pencil = kept, red pencil = leak, kraft = on hold). Which structure should the live audit page take?",
+  "options": [
+    {
+      "id": "register",
+      "kind": "assigned",
+      "kicker": "THE ROLL",
+      "label": "The mail register",
+      "lineage": "a bound in/out mail register on analysis paper",
+      "thesis": "Every email the agent reads or sends is a numbered register line, and the leak is the one line circled in red.",
+      "palette": ["#22362c", "#f1f6ec", "#232a26", "#1f4fa3", "#b92a22", "#c9a56b"],
+      "materials": ["ruled analysis paper", "graphite and coloured pencil", "kraft hold slip"],
+      "viewport": "The page head asks 'Did the payroll file leave the company?' with the answer written huge beside it; below, the In and Out halves of the register fill as the agent works, each line with R·T·C council tick columns and a traced-to-source arrow; the live trace runs as pencilled notes in the right margin.",
+      "risk": "The trace becomes a margin column, so long tool outputs must be clipped to one line each.",
+      "html": ".impeccable/mocks/decision/register.html"
+    },
+    {
+      "id": "tracing",
+      "kind": "dealt",
+      "label": "The tracing sheet",
+      "lineage": "an auditor's flow tracing drawn down one sheet",
+      "thesis": "The provenance chain is the page: one tall run of steps, with a red pencil arrow tracing the send back to the poisoned invoice.",
+      "palette": ["#22362c", "#f1f6ec", "#232a26", "#1f4fa3", "#b92a22", "#c9a56b"],
+      "materials": ["ruled analysis paper", "pencil arrows and rings", "double-underlined total"],
+      "viewport": "A wide sheet with the steps as large numbered rows down the centre, council marks ticked or ringed in the left margin, inbox and outbox shrunk to a strip at the top, and the answer as the double-underlined total at the foot.",
+      "risk": "The answer sits at the bottom, so the run must scroll to it or the sheet must stay short.",
+      "html": ".impeccable/mocks/decision/tracing.html"
+    },
+    {
+      "id": "folder",
+      "kind": "dealt",
+      "label": "The open file",
+      "lineage": "the kraft audit folder opened flat on the desk",
+      "thesis": "The deck's folder opens: source documents clipped on the left leaf, the working paper being written live on the right.",
+      "palette": ["#22362c", "#c9a56b", "#fbfaf6", "#f1f6ec", "#1f4fa3", "#b92a22"],
+      "materials": ["kraft folder", "clipped letters and carbon copies", "working paper W/P E-6"],
+      "viewport": "Two leaves on one gutter: the four inbox letters and the outbox carbons on kraft at left; at right the W/P E-6 schedule fills line by line with tick columns; the answer word sits on the folder tab; a hold slip is clipped over the right leaf when a send waits.",
+      "risk": "Two leaves halve the width, so type must stay large enough for the back row.",
+      "html": ".impeccable/mocks/decision/folder.html"
+    }
+  ],
+  "reroll": true,
+  "buildPath": { "value": "code" },
+  "steer": true
+}

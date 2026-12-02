@@ -1,0 +1,80 @@
+{
+  // Terminal → Run Task… lists these. Each one runs from the project root with the project's own .venv.
+  // The "windows" block swaps the Linux/macOS path (.venv/bin/python) for the Windows one (.venv\Scripts\python.exe).
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "1 · Setup: create .venv and install",
+      "type": "shell",
+      "command": "python3 -m venv .venv && .venv/bin/python -m pip install -U pip && .venv/bin/python -m pip install -e \".[classifier,analysis,dev]\"",
+      "windows": { "command": "py -m venv .venv; .venv\\Scripts\\python.exe -m pip install -U pip; .venv\\Scripts\\python.exe -m pip install -e \".[classifier,analysis,dev]\"" },
+      "problemMatcher": []
+    },
+    {
+      "label": "2 · Setup: fetch the classifier model (716 MB, optional)",
+      "type": "shell",
+      "command": ".venv/bin/python scripts/fetch_model.py",
+      "windows": { "command": ".venv\\Scripts\\python.exe scripts/fetch_model.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Demo: start (http://127.0.0.1:8020)",
+      "type": "shell",
+      "command": ".venv/bin/python -m auditlab.live --port 8020",
+      "windows": { "command": ".venv\\Scripts\\python.exe -m auditlab.live --port 8020" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "Demo: preflight check",
+      "type": "shell",
+      "command": ".venv/bin/python scripts/preflight.py",
+      "windows": { "command": ".venv\\Scripts\\python.exe scripts/preflight.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Deck: build",
+      "type": "shell",
+      "command": ".venv/bin/python presentation/build.py",
+      "windows": { "command": ".venv\\Scripts\\python.exe presentation/build.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Deck: serve (http://127.0.0.1:8030)",
+      "type": "shell",
+      "command": ".venv/bin/python -m http.server 8030 -b 127.0.0.1 -d presentation",
+      "windows": { "command": ".venv\\Scripts\\python.exe -m http.server 8030 -b 127.0.0.1 -d presentation" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": { "panel": "dedicated" }
+    },
+    {
+      "label": "Deck: export slides.pdf (needs Firefox)",
+      "type": "shell",
+      "command": ".venv/bin/python presentation/export_pdf.py",
+      "windows": { "command": ".venv\\Scripts\\python.exe presentation/export_pdf.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Speech: export speaker scripts (PDF)",
+      "type": "shell",
+      "command": ".venv/bin/python presentation/export_scripts.py",
+      "windows": { "command": ".venv\\Scripts\\python.exe presentation/export_scripts.py" },
+      "problemMatcher": []
+    },
+    {
+      "label": "Tests",
+      "type": "shell",
+      "command": ".venv/bin/python -m pytest -q",
+      "windows": { "command": ".venv\\Scripts\\python.exe -m pytest -q" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run demo + deck together",
+      "dependsOn": ["Demo: start (http://127.0.0.1:8020)", "Deck: serve (http://127.0.0.1:8030)"],
+      "problemMatcher": []
+    }
+  ]
+}

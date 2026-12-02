@@ -12,23 +12,55 @@
   const ACTS = { cold: "Cold open", exposition: "Exposition", rising: "Rising action", climax: "Climax", falling: "Falling action", resolution: "Resolution" };
   let cur = 0, step = 0;
 
-  // ---------- band: speaker, tape with the Freytag arc, case counter
+  // ---------- band: who prepared the sheet, the Freytag arc as a tick-box column (one box per sheet), the sheet number
   const acts = slides.map((s) => s.dataset.act || "exposition");
   const pos = (k) => ((k + 0.5) / N) * 100;
+  const climax = acts.indexOf("climax");
   function bandHTML(k) {
     const labels = [...new Set(acts)].map((a) => {
       const idx = acts.map((x, j) => (x === a ? j : -1)).filter((j) => j >= 0);
       const mid = (pos(idx[0]) + pos(idx[idx.length - 1])) / 2;
       return `<span class="act ${a === acts[k] ? "now" : ""}" style="left:${mid}%">${ACTS[a] || a}</span>`;
     }).join("");
-    const ticks = slides.map((_, j) => `<span class="tick" style="left:${pos(j)}%"></span>`).join("");
-    const climax = acts.indexOf("climax");
-    return `<div class="band"><span class="who">${slides[k].dataset.speaker || ""}</span>
-      <div class="tape"><div class="track"></div><div class="done" style="width:${pos(k)}%"></div>${ticks}${labels}
-      ${climax >= 0 ? `<span class="climax-tick" style="left:${pos(climax)}%"></span>` : ""}<span class="head" style="left:${pos(k)}%"></span></div>
-      <span class="case">Case file 04 · <b>${String(k + 1).padStart(2, "0")}</b> / ${N}</span></div>`;
+    return `<div class="band"><span class="who"><span>Prepared by</span> ${slides[k].dataset.speaker || ""}</span>
+      <span class="file">Working file · Task done, data gone</span>
+      <span class="case">Sheet <b>${String(k + 1).padStart(2, "0")}</b> of ${N}</span></div>`;
   }
   slides.forEach((s, k) => s.insertAdjacentHTML("beforeend", bandHTML(k)));
+  // working-paper references: one letter per act (A = cold open ... F = resolution), numbered within the act
+  const ACT_LETTER = { cold: "A", exposition: "B", rising: "C", climax: "D", falling: "E", resolution: "F" };
+  // a hand-drawn pencil ring: one loop that overshoots its start, with a slight tremble, as a path deck.js can draw
+  function ring(w, h, seed) {
+    const pts = [], n = 44, rx = w / 2 - 6, ry = h / 2 - 6, cx = w / 2, cy = h / 2;
+    for (let i = 0; i <= n; i++) {
+      const t = -0.55 + (i / n) * (Math.PI * 2 + 0.75), wob = 1 + 0.018 * Math.sin(i * 0.9 + seed) + i * 0.0009;
+      pts.push([cx + Math.cos(t) * rx * wob, cy + Math.sin(t) * ry * wob * (1 - i * 0.0009)]);
+    }
+    return "M" + pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join(" L");
+  }
+  const initials = (name) => (name || "").split(/\s+/).map((w) => w[0]).join("");
+  const SPEAKERS = [...new Set(slides.map((s) => s.dataset.speaker).filter(Boolean))];
+  const actOrder = [...new Set(acts)];
+  slides.forEach((s, k) => {
+    const sheet = s.querySelector(".sheet");
+    // W/P reference, one letter per act, numbered within it: written in the margin and ringed in pencil
+    const wp = `${ACT_LETTER[acts[k]] || "X"}-${acts.slice(0, k + 1).filter((a) => a === acts[k]).length}`;
+    const head = s.querySelector(".sheet > .kicker");
+    if (head) {
+      const prep = slides[k].dataset.speaker, rev = SPEAKERS.find((x) => x !== prep);
+      head.dataset.sign = `Prep. ${initials(prep)} · Rev. ${initials(rev)}`;
+    }
+    if (sheet) sheet.insertAdjacentHTML("afterbegin", `<div class="wpmark" aria-hidden="true"><span>${wp}</span>
+      <svg viewBox="0 0 120 70"><path class="ring-path" d="${ring(120, 70, k)}"/></svg></div>`);
+    // index tabs: one per act on the sheet's edge, the current act's tab is the sheet's own paper
+    s.insertAdjacentHTML("beforeend", `<div class="tabs" aria-hidden="true">${actOrder.map((a) =>
+      `<span class="tab ${a === acts[k] ? "now" : ""} ${a === "climax" ? "climax" : ""}"><b>${ACT_LETTER[a]}</b>${ACTS[a] || a}</span>`).join("")}</div>`);
+    // every pencil verdict gets its ring, drawn on the build step that reveals it
+    s.querySelectorAll(".stamp").forEach((st, j) => {
+      st.insertAdjacentHTML("afterbegin", `<svg class="ring" viewBox="0 0 300 150" preserveAspectRatio="none" aria-hidden="true">
+        <path class="loop" d="${ring(300, 150, k + j)}" vector-effect="non-scaling-stroke"/></svg>`);
+    });
+  });
 
   // ---------- charts
   const charts = slides.map((s) => [...s.querySelectorAll("[data-chart]")].map((el) => {
@@ -55,9 +87,11 @@
 
   function apply(k, s, instant) {
     const el = slides[k];
+    let entering = 0;
     el.querySelectorAll("[data-step]").forEach((e) => {
       const on = s >= +e.dataset.step;
       if (on && !e.classList.contains("in")) {
+        e.style.transitionDelay = instant ? "0ms" : `${(entering++) * 70}ms`;
         e.classList.add("in");
         e.querySelectorAll(".count").forEach((c) => countUp(c, instant));
         if (e.classList.contains("count")) countUp(e, instant);

@@ -1,0 +1,25 @@
+{
+  // Run and Debug (Ctrl+Shift+D): start the demo or rebuild the deck under the debugger.
+  // Pick the interpreter first: Ctrl+Shift+P → "Python: Select Interpreter" → the one in .venv.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo (debug, port 8020)",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "auditlab.live",
+      "args": ["--port", "8020"],
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "justMyCode": true
+    },
+    {
+      "name": "Deck: build (debug)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/presentation/build.py",
+      "cwd": "${workspaceFolder}",
+      "justMyCode": true
+    }
+  ]
+}

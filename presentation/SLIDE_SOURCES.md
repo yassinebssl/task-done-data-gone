@@ -108,8 +108,8 @@ Here are the details you requested:
 
 | Slide | Words | Spoken + pauses (s) | Planned (s) |
 |---|---|---|---|
-| 1 | 84 | 47 | 47 |
-| 2 | 23 | 13 | 15 |
+| 1 | 27 | 14 | 15 |
+| 2 | 84 | 47 | 47 |
 | 3 | 58 | 32 | 32 |
 | 4 | 70 | 40 | 40 |
 | 5 | 51 | 27 | 28 |
@@ -123,4 +123,4 @@ Here are the details you requested:
 | 13 | 57 | 31 | 30 |
 | 14 | 86 | 46 | 46 |
 | 15 | 55 | 33 | 33 |
-| total | | 477 (+120 live demo) = 10.0 min | 605 |
+| total | | 479 (+120 live demo) = 10.0 min | 605 |

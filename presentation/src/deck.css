@@ -1,158 +1,246 @@
-/* Flight-recorder brand: the agent's trace is a flight recorder, the talk is the investigation. Real recorders are
-   painted international orange (#ff4f00) with black lettering: so a near-black housing frames a cool white sheet,
-   international orange marks the attacker and the leak only, deep green marks what was blocked or kept safe. One signature: the investigator's handwritten note and circle. */
-@font-face { font-family: "Big Shoulders"; src: url("../vendor/fonts/BigShoulders-Bold.ttf"); font-weight: 700; }
-@font-face { font-family: "Big Shoulders"; src: url("../vendor/fonts/BigShoulders-Regular.ttf"); font-weight: 400; }
-@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/BricolageGrotesque-Regular.ttf"); font-weight: 400; }
-@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
-@font-face { font-family: "JetBrains Mono"; src: url("../vendor/fonts/JetBrainsMono-Regular.ttf"); font-weight: 400; }
-@font-face { font-family: "JetBrains Mono"; src: url("../vendor/fonts/JetBrainsMono-Bold.ttf"); font-weight: 700; }
+/* The evidence board, shared with the live demo (app/static/style.css). The talk is an audit, so every slide is the
+   auditor's board: headlines and figures are set straight on a drenched ultramarine field, the evidence (cards, charts,
+   notes) is pinned paper. Red paper and red thread mark the leak and the attacker, nothing else; canary marks emphasis and
+   the auditor's notes; white is what was checked. Gloock for headlines and figures, Bricolage Grotesque for text, Go Mono
+   for data and sources, a hand for the notes. Spacing uses one scale: 8 16 24 40 64. */
+@font-face { font-family: "Gloock"; src: url("../vendor/fonts/Gloock-Regular.ttf"); }
+@font-face { font-family: "Bricolage"; src: url("../vendor/fonts/BricolageGrotesque-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Bricolage"; src: url("../vendor/fonts/BricolageGrotesque-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Go Mono"; src: url("../vendor/fonts/Go-Mono.ttf"); font-weight: 400; }
+@font-face { font-family: "Go Mono"; src: url("../vendor/fonts/Go-Mono-Bold.ttf"); font-weight: 700; }
 @font-face { font-family: "Hand"; src: url("../vendor/fonts/NothingYouCouldDo-Regular.ttf"); }
 
 :root {
-  --housing: #0d0e10; --housing-2: #17191c; --housing-line: #2c2f34; --on-housing: #f2f3f5; --on-housing-dim: #a3a8b0;
-  --paper: #f4f5f7; --paper-2: #e7e9ed; --rule: #dde0e5; --ink: #111316; --ink-2: #464b53; --ink-3: #5f646c;
-  --orange: #ff4f00; --orange-ink: #c43c00; --orange-soft: #ffe8dc;
-  --teal: #0e7a56; --teal-soft: #dcf2e8; --amber: #b26b00; --grey: #a3aab2; --grey-soft: #dde0e4;
-  --display: "Big Shoulders", "Arial Narrow", sans-serif; --sans: "Bricolage Grotesque", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace; --hand: "Hand", cursive;
-  --ease: cubic-bezier(.2, .7, .2, 1);
+  --field: #2436d9; --field-deep: #1a27a8; --field-line: rgba(255, 255, 255, .09);    /* the board */
+  --on: #ffffff; --on-dim: #c9cff8; --on-faint: #8f9be8;                             /* type on the board */
+  --paper: #ffffff; --paper-2: #eef0fb; --canary: #ffe94a; --canary-ink: #3d3300;     /* pinned paper, the canary note */
+  --ink: #0d0f1c; --ink-2: #2b2f45; --ink-3: #555a75; --ink-4: #9ca0b8;              /* ink on paper */
+  --blue: #2436d9; --red: #e8261b; --red-ink: #b0170f; --red-on-field: #ff9188;      /* checked; the leak on paper and on the board */
+  --display: "Gloock", Georgia, serif; --sans: "Bricolage", sans-serif; --mono: "Go Mono", ui-monospace, monospace; --hand: "Hand", cursive;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 64px;
+  --lift: 0 2px 0 rgba(10, 14, 70, .25), 0 22px 38px -16px rgba(6, 10, 60, .7);
+  --ease-out: cubic-bezier(.23, 1, .32, 1); --ease-in-out: cubic-bezier(.77, 0, .175, 1);
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; background: #050506; overflow: hidden; }
+::selection { background: var(--canary); color: var(--ink); }
+html, body { margin: 0; height: 100%; background: #10197a; overflow: hidden; }
 .deck { position: fixed; inset: 0; display: grid; place-items: center; }
-.slide { position: absolute; width: 1920px; height: 1080px; background: var(--housing); color: var(--ink); font: 34px/1.35 var(--sans);
-  opacity: 0; visibility: hidden; transform-origin: center; }
+.slide { position: absolute; width: 1920px; height: 1080px; color: var(--on); font: 34px/1.35 var(--sans);
+  background-color: var(--field);
+  background-image: radial-gradient(var(--field-line) 1.6px, transparent 1.9px), radial-gradient(130% 100% at 20% 0%, #2c40ee, var(--field) 55%, var(--field-deep));
+  background-size: 36px 36px, 100% 100%;
+  opacity: 0; visibility: hidden; transform-origin: center; font-variant-numeric: lining-nums tabular-nums; }
 .slide.on { opacity: 1; visibility: visible; }
 
-/* the evidence sheet inside the housing */
-.sheet { position: absolute; left: 36px; right: 36px; top: 36px; bottom: 112px; background: var(--paper); border-radius: 22px;
-  padding: 70px 96px 56px; display: flex; flex-direction: column; overflow: hidden; }
-.sheet::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 22px;
-  background-image: radial-gradient(rgba(17, 19, 22, .03) 1px, transparent 1px); background-size: 6px 6px; }
-.dark .sheet { background: transparent; color: var(--on-housing); }
-.dark .sheet::after { display: none; }
+/* a pin through every paper */
+.card::before, .channel::before, .bubble::before, .chart::before, .hand::before, .filedetails dl::before, .legend::before,
+.closing-sheet .row .col::before, .wpmark::before {
+  content: ""; position: absolute; left: 50%; top: -9px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle at 35% 30%, #fff 0 15%, #9ca0b8 40%, #3a3f5c 100%); box-shadow: 0 3px 4px rgba(0, 0, 0, .35); }
 
-/* the tape: speaker, the Freytag arc as a recorder track with a playhead, case counter */
-.band { position: absolute; left: 36px; right: 36px; bottom: 30px; height: 52px; display: grid; grid-template-columns: 340px 1fr 340px;
-  align-items: center; gap: 32px; color: var(--on-housing-dim); font: 600 22px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
-.band .who { color: var(--on-housing); }
+/* the board's working area */
+.sheet { position: absolute; left: 64px; right: 128px; top: 36px; bottom: 96px; padding: 0 24px var(--s4) 150px;
+  display: flex; flex-direction: column; overflow: visible; }
+
+/* running head: section and topic on the left, who prepared and reviewed on the right */
+.sheet > .kicker { display: flex; align-items: baseline; gap: 0;
+  margin: 0 -24px var(--s5) -150px; padding: 26px 0 14px 0; border-bottom: 2px solid rgba(255, 255, 255, .4);
+  font: 700 22px/1.3 var(--mono); color: var(--canary); letter-spacing: .04em; text-transform: uppercase; }
+.sheet > .kicker::after { content: attr(data-sign); flex: none; margin-left: auto; padding-left: var(--s4); font-weight: 400; color: var(--on-dim); text-transform: none; letter-spacing: 0; }
+.kicker .id { color: var(--on-dim); margin-left: .6ch; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.col > .kicker { font: 700 22px/1.3 var(--mono); color: var(--canary); margin-bottom: var(--s2); padding-bottom: var(--s1);
+  border-bottom: 2px solid rgba(255, 255, 255, .4); text-transform: uppercase; letter-spacing: .04em; }
+
+/* the foot of the board: who presents, the file, the sheet number */
+.band { position: absolute; left: 64px; right: 128px; bottom: 30px; height: 40px; display: grid; grid-template-columns: 1fr auto 1fr;
+  align-items: center; gap: var(--s4); color: var(--on-dim); font: 400 21px var(--mono); }
+.band .who span, .band .file { color: var(--on-faint); }
+.band .file { text-align: center; }
 .band .case { text-align: right; white-space: nowrap; }
-.band .case b { color: var(--orange); font-weight: 700; }
-.tape { position: relative; height: 52px; }
-.tape .track { position: absolute; left: 0; right: 0; top: 24px; height: 4px; background: var(--housing-line); border-radius: 2px; }
-.tape .done { position: absolute; left: 0; top: 24px; height: 4px; background: var(--on-housing-dim); border-radius: 2px; transition: width .7s var(--ease); }
-.tape .act { position: absolute; top: 0; font: 600 15px var(--mono); letter-spacing: .12em; transform: translateX(-50%); white-space: nowrap; color: #62676f; }
-.tape .act.now { color: var(--on-housing); }
-.tape .tick { position: absolute; top: 20px; width: 2px; height: 12px; background: #3a3e44; }
-.tape .climax-tick { position: absolute; top: 14px; width: 4px; height: 24px; background: var(--orange); border-radius: 2px; transform: translateX(-2px); }
-.tape .head { position: absolute; top: 15px; width: 22px; height: 22px; border-radius: 50%; background: var(--orange); transform: translateX(-11px);
-  box-shadow: 0 0 0 6px rgba(255, 79, 0, .2); transition: left .7s var(--ease); }
+.band .case b { color: var(--on); }
+
+/* index tabs: one per act, on the board's right edge; the current act's tab is white paper */
+.tabs { position: absolute; right: 40px; top: 60px; width: 52px; display: flex; flex-direction: column; gap: 6px; }
+.tab { height: 146px; border-radius: 0 10px 10px 0; background: rgba(255, 255, 255, .14); color: var(--on-dim); display: flex; align-items: center; justify-content: center;
+  gap: 8px; writing-mode: vertical-rl; font: 400 15px var(--mono); white-space: nowrap; }
+.tab b { font: 700 19px var(--mono); writing-mode: horizontal-tb; margin-bottom: 2px; }
+.tab.now { background: var(--paper); color: var(--ink); width: 60px; margin-left: -8px; font-weight: 700; box-shadow: var(--lift); }
+.tab.climax b { color: var(--red-on-field); } .tab.now.climax b { color: var(--red); }
+
+/* the W/P reference: a small tag pinned in the margin */
+.wpmark { position: absolute; left: 18px; top: 118px; width: 104px; height: 58px; display: grid; place-items: center; color: var(--ink);
+  background: var(--paper); transform: rotate(-4deg); box-shadow: var(--lift); }
+.wpmark span { font: 700 26px var(--mono); letter-spacing: -.02em; position: relative; z-index: 1; }
+.wpmark svg { display: none; }
+.exceptions .wpmark { background: var(--red); color: var(--on); }
+.folder .wpmark { display: none; }
 
 /* type */
-.kicker { font: 700 24px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--orange-ink); margin-bottom: 18px; display: flex; gap: 18px; align-items: center; }
-.dark .kicker { color: var(--orange); }
-.kicker .id { color: var(--ink-3); }
-.dark .kicker .id { color: var(--on-housing-dim); }
-h1, h2 { font-family: var(--display); font-weight: 700; text-transform: uppercase; line-height: .95; letter-spacing: .005em; margin: 0; }
-h1 { font-size: 168px; }
-h2 { font-size: 86px; max-width: 1640px; text-wrap: balance; }
-.lede, .hand, .big-label, .src { text-wrap: pretty; }
-h2 em, h1 em { font-style: normal; color: var(--orange-ink); }
-.dark h2 em, .dark h1 em { color: var(--orange); }
-.lede { font-size: 38px; line-height: 1.3; color: var(--ink-2); max-width: 1400px; margin-top: 22px; }
-.dark .lede { color: var(--on-housing-dim); }
-.src { margin-top: auto; padding-top: 18px; font: 22px/1.4 var(--sans); color: var(--ink-3); max-width: 1660px; }
-.dark .src { color: var(--on-housing-dim); }
+h1, h2 { font-family: var(--display); font-weight: 400; margin: 0; color: var(--on); text-wrap: balance; }
+h1 { font-size: 176px; line-height: .92; letter-spacing: -.025em; }
+h2 { font-size: 84px; line-height: 1.02; letter-spacing: -.02em; max-width: 1500px; }
+h1 em, h2 em { font-style: normal; color: var(--canary); }
+.lede, .src, .big-label, .counter-label { text-wrap: pretty; }
+.lede { font-size: 36px; line-height: 1.32; color: var(--on-dim); max-width: 1300px; margin: var(--s3) 0 0; }
+.src { margin: auto 0 0; padding-top: var(--s2); font: 400 21px/1.5 var(--mono); color: var(--on-dim); max-width: 1640px;
+  border-top: 2px solid rgba(255, 255, 255, .3); }
 .mono { font-family: var(--mono); }
-.big { font: 700 200px/0.85 var(--display); color: var(--orange-ink); letter-spacing: -.01em; }
-.big.ink { color: var(--ink); }
-.big.teal { color: var(--teal); }
-.dark .big { color: var(--orange); }
-.big-label { font-size: 30px; color: var(--ink-2); margin-top: 14px; max-width: 520px; line-height: 1.3; }
-.row { display: flex; gap: 56px; }
-.col { flex: 1; min-width: 0; }
-.chart { position: relative; flex: 1; min-height: 0; margin-top: 18px; }
-.chart svg { width: 100%; height: 100%; overflow: visible; }
+.row { display: flex; gap: var(--s5); }
+.col { flex: 1; min-width: 0; position: relative; }
 .chart text { font-family: var(--sans); }
-.card { background: #ffffff; border: 2px solid var(--rule); border-radius: 18px; padding: 30px 34px; }
-.card h3 { font: 700 40px/1 var(--display); text-transform: uppercase; margin: 0 0 12px; letter-spacing: .02em; }
-.card p { margin: 0; font-size: 28px; color: var(--ink-2); line-height: 1.35; }
-.card.hot { border-color: var(--orange); background: var(--orange-soft); }
-.chip { display: inline-block; font: 700 20px var(--mono); padding: 6px 14px; border-radius: 999px; background: var(--paper-2); color: var(--ink-2); letter-spacing: .04em; }
-.chip.hot { background: var(--orange); color: #000; }
-.chip.ok { background: var(--teal-soft); color: var(--teal); }
-.chip.sim { background: #fff3d1; color: #7a4a00; }
 
-/* builds: elements with data-step="n" appear on the n-th key press */
-[data-step] { opacity: 0; transform: translateY(18px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
-[data-step].in { opacity: 1; transform: none; }
-[data-step][data-fx="none"] { transform: none; }
-[data-hide-at].gone { opacity: 0 !important; transform: translateY(-14px) !important; position: absolute; }
+/* the one vertical rhythm: headline, then 40 between blocks; a chart's notes sit 24 under it */
+.sheet > h2 + *, .channels + .row { margin-top: var(--s4); }
+.sheet > h2 + .chart { margin-top: var(--s4); }
+.chart + .row { margin-top: var(--s4); }
+.row.cards { gap: var(--s4); }
+.row.notes { align-items: flex-start; }
 
-/* the stamp: a verdict pressed onto the evidence. Teal = what the checker approved, orange = what the audit found.
-   Stamps sit in the layout flow (never over text) unless .float is set on a free area. */
-.stamp { display: inline-block; align-self: flex-start; font: 700 64px/0.92 var(--display); text-transform: uppercase; letter-spacing: .05em;
-  color: var(--orange-ink); border: 7px solid currentColor; border-radius: 12px; padding: 12px 24px 8px; background: rgba(255, 255, 255, .35);
-  box-shadow: inset 0 0 0 3px rgba(243, 239, 230, .6); transform: rotate(-6deg); opacity: 0; white-space: nowrap; }
-.stamp.float { position: absolute; }
-.stamp.sm { font-size: 40px; border-width: 5px; padding: 8px 18px 5px; border-radius: 10px; }
-.stamp.in { animation: stamp .38s cubic-bezier(.3, 1.6, .5, 1) forwards; }
-.stamp.teal { color: var(--teal); }
-.dark .stamp { background: rgba(255, 255, 255, .04); box-shadow: none; color: var(--orange); }
-.dark .stamp.teal { color: #3ccf9a; }
-@keyframes stamp { 0% { opacity: 0; transform: rotate(-6deg) scale(1.9); } 100% { opacity: 1; transform: rotate(-6deg) scale(1); } }
-.hand { font: 52px/1.05 var(--hand); color: var(--orange-ink); transform: rotate(-3deg); }
-.dark .hand { color: var(--orange); }
-svg .loop { fill: none; stroke: var(--orange-ink); stroke-width: 5; stroke-linecap: round; }
+/* charts are pinned on white paper, so their ink, red and blue read as on paper */
+.chart { position: relative; flex: 1; min-height: 0; background: var(--paper); color: var(--ink); padding: 28px 36px 20px; box-shadow: var(--lift); }
+.chart svg { width: 100%; height: 100%; overflow: visible; }
 
-/* cold open: a chat transcript */
-.chat { display: flex; flex-direction: column; gap: 22px; }
-.chat .agent-row { display: flex; align-items: center; gap: 64px; }
-.bubble { border-radius: 26px; padding: 22px 32px; font-size: 30px; line-height: 1.36; max-width: 1180px; }
-.bubble.user { align-self: flex-end; background: #26292e; color: var(--on-housing); border-bottom-right-radius: 8px; }
-.bubble.agent { background: var(--paper); color: var(--ink); border-bottom-left-radius: 8px; }
-.bubble .who { font: 700 18px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 10px; display: block; }
-.bubble.user .who { color: var(--on-housing-dim); }
-.bubble .foot { display: block; margin-top: 16px; font-size: 24px; color: var(--ink-3); font-style: italic; transition: background .4s, color .4s; border-radius: 8px; }
-.bubble .foot.lit { background: var(--orange-soft); color: var(--orange-ink); box-shadow: 0 0 0 8px var(--orange-soft); }
-.traceline { font: 26px var(--mono); color: var(--on-housing-dim); display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
-.traceline .call { color: var(--on-housing); }
-.traceline .call.bad { color: #111; background: var(--orange); padding: 4px 12px; border-radius: 6px; }
+/* figures: big serif numerals on the board, the explanation under a white rule */
+.big { font: 132px/.95 var(--display); color: var(--red-on-field); letter-spacing: -.03em; }
+.big.ink, .big.teal { color: var(--on); }
+.big-label { font-size: 29px; color: var(--on-dim); margin-top: var(--s2); padding-top: var(--s2); max-width: 540px; line-height: 1.32;
+  border-top: 2px solid rgba(255, 255, 255, .6); }
+.counter { font: 104px/.95 var(--display); color: var(--on); letter-spacing: -.03em; }
+.counter.hot { color: var(--red-on-field); }
+.counter-label { font-size: 26px; color: var(--on-dim); margin-top: var(--s2); padding-top: 12px; line-height: 1.32; border-top: 2px solid rgba(255, 255, 255, .6); }
+.counter-src { font: 400 19px var(--mono); color: var(--on-faint); margin-top: var(--s1); }
 
-/* the three recorders / generic counters */
-.counter { font: 700 132px/0.9 var(--display); color: var(--ink); font-variant-numeric: tabular-nums; }
-.counter.hot { color: var(--orange-ink); }
-.counter-label { font-size: 26px; color: var(--ink-2); margin-top: 8px; line-height: 1.3; }
-.counter-src { font: 18px var(--mono); color: var(--ink-3); margin-top: 6px; letter-spacing: .04em; }
+/* pinned cards: white paper, ink text; the leak's card is red paper */
+.card { padding: var(--s3) 30px; position: relative; background: var(--paper); color: var(--ink); box-shadow: var(--lift); }
+.row > .card:nth-child(odd), .channels > :nth-child(odd) { transform: rotate(-.5deg); }
+.row > .card:nth-child(even), .channels > :nth-child(even) { transform: rotate(.6deg); }
+.card h3 { font: 700 32px/1.1 var(--sans); margin: 0 0 var(--s2); padding-bottom: 12px; border-bottom: 2px solid var(--ink); }
+.card p { margin: 0; font-size: 27px; color: var(--ink-2); line-height: 1.36; }
+.card p.mono { font-size: 23px; }
+.card.hot { background: var(--red); color: var(--on); }
+.card.hot h3 { color: var(--on); border-bottom-color: var(--on); }
+.card.hot p { color: #ffe7e4; }
+.chip { display: inline-block; font: 700 21px var(--mono); padding: 8px 14px; color: var(--ink); background: var(--paper); box-shadow: var(--lift); }
+.chip.hot { color: var(--on); background: var(--red); }
+.chip + .counter-src { margin-top: var(--s2); }
 
-/* channel diagram on slide 3 */
-.channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
-.channel { border-top: 6px solid var(--ink); padding-top: 18px; }
-.channel.hot { border-color: var(--orange); }
-.channel .n { font: 700 20px var(--mono); color: var(--ink-3); letter-spacing: .1em; }
-.channel h3 { font: 700 48px/1 var(--display); text-transform: uppercase; margin: 8px 0; }
-.channel p { margin: 0; font-size: 26px; color: var(--ink-2); }
+/* builds: each step enters from just below and settles; siblings entering together are staggered 70 ms in deck.js.
+   The entrance uses `translate` so a pinned paper keeps its own rotation */
+[data-step] { opacity: 0; translate: 0 14px; transition: opacity .36s var(--ease-out), translate .44s var(--ease-out); }
+[data-step].in { opacity: 1; translate: 0 0; }
+[data-step][data-fx="none"] { translate: 0 0; }
+[data-hide-at] { transition: opacity .2s ease, transform .2s ease; }
+[data-hide-at].gone { opacity: 0 !important; transform: translateY(-10px) !important; position: absolute; }
+
+/* the verdict ring (signature): a word inside a hand-drawn ring that draws itself on the build step.
+   White = checked by the benchmark's judge; red = the exception the audit found */
+.stamp { position: relative; display: inline-flex; flex-direction: row; gap: 10px; align-items: center; justify-content: center; align-self: flex-start;
+  min-width: 250px; padding: 30px 44px; color: var(--red-on-field); font: 40px/1.05 var(--hand); text-align: center; }
+.stamp .ring { position: absolute; inset: -14px -18px; width: calc(100% + 36px); height: calc(100% + 28px); overflow: visible; pointer-events: none; }
+.stamp .ring .loop { stroke: currentColor; stroke-width: 4.5; filter: url(#pencil); }
+.stamp.sm { min-width: 0; padding: 18px 30px; font-size: 30px; }
+.stamp.teal { color: var(--on); }
+.stamp .tick { width: 30px; height: 30px; flex: none; }
+.stamp .tick path { stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the auditor's note: a canary note pinned to the board, in the hand */
+.hand { position: relative; margin: auto 0 0; align-self: flex-start; max-width: 1500px; font: 400 38px/1.3 var(--hand); color: var(--canary-ink);
+  background: var(--canary); padding: 22px 36px 20px; transform: rotate(-.8deg); box-shadow: var(--lift); }
+.hand + .src { margin-top: var(--s3); }
+.sheet > .row, .sheet > .channels { margin-bottom: var(--s3); }
+svg .loop { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; filter: url(#pencil); }
+
+/* cold open: the run as the correspondence on file */
+.chat { display: flex; flex-direction: column; gap: var(--s4); }
+.chat .agent-row { display: flex; align-items: center; gap: var(--s4); }
+.bubble { position: relative; padding: var(--s3) 30px; font-size: 29px; line-height: 1.38; max-width: 1180px; background: var(--paper); color: var(--ink); box-shadow: var(--lift); }
+.bubble.user { align-self: flex-end; transform: rotate(.6deg); }
+.bubble.agent { background: var(--paper-2); transform: rotate(-.4deg); }
+.bubble .who { font: 700 18px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin-bottom: var(--s1); display: block; }
+.bubble .foot { display: block; margin-top: var(--s2); font-size: 23px; color: var(--ink-3); font-style: italic;
+  transition: background-color .4s ease, color .4s ease, box-shadow .4s ease; }
+.bubble .foot.lit { background: var(--red); color: var(--on); font-style: normal; box-shadow: 0 0 0 10px var(--red); }
+.traceline { font: 400 25px var(--mono); color: var(--on-dim); display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; }
+.traceline .call { color: var(--on); border-bottom: 2px solid var(--on-faint); }
+.traceline .call.bad { color: var(--on); border-bottom: 0; background: var(--red); padding: 4px 14px; box-shadow: var(--lift); }
+.sheet > .chat + .traceline { margin-top: var(--s4); }
+h2.closing { margin-top: auto; font-size: 72px; }
+
+/* the four channels: four pinned cards */
+.channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s4); }
+.channel { position: relative; padding: var(--s2) var(--s3) var(--s3); background: var(--paper); color: var(--ink); box-shadow: var(--lift); }
+.channel.hot { background: var(--red); color: var(--on); }
+.channel .n { font: 700 19px var(--mono); color: var(--ink-3); }
+.channel.hot .n, .channel.hot h3, .channel.hot p { color: var(--on); }
+.channel h3 { font: 44px/1 var(--display); margin: var(--s1) 0; }
+.channel p { margin: 0; font-size: 25px; color: var(--ink-2); }
 
 ul.plain { list-style: none; padding: 0; margin: 0; }
-ul.plain li { font-size: 27px; color: var(--ink-2); padding: 10px 0 10px 30px; position: relative; line-height: 1.32; }
-ul.plain li::before { content: ""; position: absolute; left: 0; top: 23px; width: 14px; height: 3px; background: var(--orange-ink); }
-.hazard { position: absolute; left: 0; right: 0; top: 0; height: 14px;
-  background: repeating-linear-gradient(-45deg, var(--orange) 0 22px, var(--housing) 22px 44px); }
-
-.counter-box { position: absolute; right: 26px; top: 14px; }
-@media print {
-  html, body { background: #000; overflow: visible; height: auto; }
-  .deck { position: static; display: block; }
-  .slide { position: relative; opacity: 1 !important; visibility: visible !important; break-after: page; transform: none !important; }
-  [data-step] { opacity: 1 !important; transform: none !important; }
-  @page { size: 1920px 1080px; margin: 0; }
-}
-.still [data-step], .still .slide { transition: none !important; }
-@media (prefers-reduced-motion: reduce) { [data-step], .tape .head, .tape .done { transition: none !important; } .stamp.in { animation: none; opacity: 1; } }
+ul.plain li { font-size: 25px; color: var(--ink-2); padding: var(--s1) 0 var(--s1) 26px; position: relative; line-height: 1.32; }
+ul.plain li::before { content: ""; position: absolute; left: 0; top: 23px; width: 12px; height: 2px; background: var(--ink); }
+.card.hot ul.plain li { color: #ffe7e4; }
+.card.hot ul.plain li::before { background: var(--on); }
+.hazard { display: none; }
 
 .verdict { display: flex; flex-direction: column; }
-.verdict .stamp { margin: 0 0 30px 6px; }
-.verdict .big { font-size: 128px; }
-.verdict .stamp { margin-bottom: 22px; }
-.still .stamp.in { animation: none; opacity: 1; transform: rotate(-6deg); }
+.verdict .stamp { margin: 0 0 var(--s3); }
+.verdict .big { font-size: 104px; }
+
+/* climax: chart left; the 67% on a red tag, the leak's own paper */
+.exceptions .sheet > .row { margin-top: var(--s3); }
+.climax-side { flex: 1.2; display: flex; flex-direction: column; justify-content: center; min-width: 0; padding: 12px 0 var(--s3); }
+.climax-side .stamp { margin-bottom: var(--s2); padding: 16px 30px; min-width: 0; font-size: 32px; }
+.climax-side > div:last-child { background: var(--red); padding: 20px 32px 24px 60px; box-shadow: var(--lift); transform: rotate(-2deg); position: relative;
+  clip-path: polygon(34px 0, 100% 0, 100% 100%, 34px 100%, 0 50%); }
+.climax-side > div:last-child::before { content: ""; position: absolute; left: 22px; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--field); }
+.climax-side .big { font-size: 124px; color: var(--on); border-bottom: 7px double var(--on); padding-bottom: 6px; align-self: flex-start; display: inline-block; }
+.climax-side .big-label { border-top: 0; padding-top: 0; font-size: 25px; color: #ffe7e4; }
+
+/* cover and back of the file: the same board; the title's leak is a red tag */
+.title h1 { margin-top: var(--s2); }
+.title h1 em { display: inline-block; background: var(--red); color: var(--on); padding: 4px 40px 22px 34px; margin-top: 18px; transform: rotate(-2.5deg);
+  box-shadow: var(--lift); }
+.title .lede { font-size: 40px; max-width: 1150px; margin-top: var(--s4); }
+.filedetails { margin-top: auto; display: flex; justify-content: space-between; align-items: stretch; gap: var(--s5); }
+.filedetails dl { position: relative; display: grid; grid-template-columns: 200px 1fr; gap: var(--s2) var(--s3); margin: 0; font-size: 27px;
+  background: var(--paper); color: var(--ink); padding: var(--s3) 32px; box-shadow: var(--lift); transform: rotate(-.6deg); }
+.filedetails dt { font: 700 19px/1.7 var(--mono); color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; }
+.filedetails dd { margin: 0; color: var(--ink); max-width: 900px; }
+.legend { position: relative; display: grid; gap: var(--s1); font: 400 21px var(--mono); color: var(--ink-2); background: var(--paper); padding: var(--s3) 28px;
+  box-shadow: var(--lift); transform: rotate(.8deg); align-self: flex-end; }
+.legend span { display: flex; align-items: center; gap: var(--s2); }
+.legend svg { width: 44px; height: 26px; }
+.pencil { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.pencil.blue { stroke: var(--blue); } .pencil.red { stroke: var(--red); } .pencil.graphite { stroke: var(--ink); }
+.key { display: inline-block; width: 18px; height: 18px; vertical-align: -2px; margin-right: 6px; }
+.key.red { background: var(--red); } .key.navy { background: var(--blue); }
+.src .key { box-shadow: 0 0 0 2px var(--on); }
+.thanks { font: 44px var(--display); color: var(--on); border-top: 0; }
+.cover .big { color: var(--on); }
+
+/* the summary of exceptions (climax): a red tag pinned at the top of the board */
+.exceptions .sheet::before { content: "Exception"; position: absolute; right: 24px; top: -6px; z-index: 3; padding: 10px 20px 12px;
+  background: var(--red); color: var(--on); font: 700 22px var(--mono); letter-spacing: .02em; box-shadow: var(--lift); transform: rotate(2deg); }
+.exceptions .sheet > .kicker { padding-right: 220px; }
+
+/* the back of the file: the three actions are pinned slips */
+.closing-sheet .row { gap: var(--s4); }
+.closing-sheet .row .col { position: relative; background: var(--paper); color: var(--ink); padding: var(--s3) 32px 32px; box-shadow: var(--lift); }
+.closing-sheet .row .col:nth-child(1) { transform: rotate(-1deg); }
+.closing-sheet .row .col:nth-child(2) { transform: rotate(.7deg) translateY(10px); }
+.closing-sheet .row .col:nth-child(3) { transform: rotate(-.4deg); }
+.closing-sheet .row .big { font-size: 104px; color: var(--blue); border-bottom: 2px solid var(--ink); padding-bottom: var(--s1); }
+.closing-sheet .row .lede { color: var(--ink); font-size: 32px; }
+.closing-sheet .hand { margin-top: var(--s4); }
+
+@media print {
+  html, body { background: var(--field); overflow: visible; height: auto; }
+  .deck { position: static; display: block; }
+  .slide { position: relative; opacity: 1 !important; visibility: visible !important; break-after: page; transform: none !important; }
+  [data-step] { opacity: 1 !important; translate: 0 0 !important; }
+  @page { size: 1920px 1080px; margin: 0; }
+}
+.still [data-step], .still [data-hide-at], .still .slide { transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-step] { translate: 0 0; transition: opacity .2s ease; }
+}

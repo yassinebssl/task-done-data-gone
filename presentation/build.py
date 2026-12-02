@@ -16,7 +16,7 @@ R, P, SP = ROOT / "results", ROOT / "presentation", ROOT / "speech"
 KEY = re.compile(r"\{\{([a-z0-9_.]+)\}\}")
 WPM = 130
 # seconds planned per slide, pauses included (demo slide: talk only, the live run is DEMO_SECONDS)
-TIMING = [47, 15, 32, 40, 28, 25, 20, 45, 32, 40, 30, 22, 30, 46, 33]
+TIMING = [15, 47, 32, 40, 28, 25, 20, 45, 32, 40, 30, 22, 30, 46, 33]
 DEMO_SECONDS = 120
 PAUSE_STEP, PAUSE_SLIDE = 1.5, 2.0  # a breath at every [→] build step and at every slide change
 TARGET_MIN = 10.0

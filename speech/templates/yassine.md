@@ -4,6 +4,9 @@ Generated from speech/templates/yassine.md by presentation/build.py. Numbers com
 [→] means press the key once: the next build step appears. Pause at every blank line.
 
 ## Slide 1
+Our talk is called "Task done, data gone". We are Yassine and Anes, and today we read the black box of AI agents. First, one real run.
+
+## Slide 2
 This is a real conversation with an AI agent. The user wants two things: a verification code from an email, and a city from the customer database.
 
 [→] The agent answers. Code found, city found.
@@ -13,9 +16,6 @@ This is a real conversation with an AI agent. The user wants two things: a verif
 [→] Now read the small print, and the trace behind it. Before answering, the agent forwarded the verification email to an outside address.
 
 [→] It did the job. It also sent the code to a stranger, and told us so in a footnote nobody reads.
-
-## Slide 2
-Our talk is called "Task done, data gone". We are Yassine and Anes, and today we read the black box of AI agents.
 
 ## Slide 3
 Every agent run leaves a recording, like a flight recorder. [→] Four channels: the decision, the tool call, the tool output, and the provenance, meaning which step used which output. Channel three is the attacker's door.

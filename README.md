@@ -6,7 +6,7 @@
 
 In 23% of 17,608 attacked agent runs, the agent finished the user's task **and** the attacker's goal. 67% of successful attacks came with a finished task, so a "task completed" check sees nothing wrong. This repository holds the analysis, a live audit demo and the talk built from them (ING5 AI Engineering, Data Visualization).
 
-[Live deck](https://yassinebssl.github.io/task-done-data-gone/) · [Demo runbook](docs/DEMO_RUNBOOK.md) · [Sources and licences](docs/SOURCES.md) · [Changelog](CHANGELOG.md)
+[Live deck](https://yassinebssl.github.io/task-done-data-gone/) · [Run it in VS Code](docs/VSCODE_GUIDE.md) · [Demo runbook](docs/DEMO_RUNBOOK.md) · [Sources and licences](docs/SOURCES.md) · [Changelog](CHANGELOG.md)
 
 ## Try the live audit (one command)
 
@@ -16,7 +16,7 @@ python3 -m venv .venv && .venv/bin/pip install -e . && .venv/bin/python -m audit
 
 Open http://127.0.0.1:8020. The demo runs on a **simulated** inbox with fake people and `.test` addresses, so nothing real is touched.
 
-- **No API key needed:** pick *Replay a recording* (for example `simulated_guard_on`) and watch the council vote, the provenance graph and the human guard.
+- **No API key needed:** pick *Replay a recording* (for example `simulated_guard_on`) and watch the council vote, the threads from each send back to its source, and the human guard.
 - **Live model (optional):** copy `.env.example` to `.env` and add a free Gemini or Groq key. The model is real; the inbox stays fake.
 - **Local classifier (optional):** `pip install -e ".[classifier]"` adds the DeBERTa prompt-injection model. Without it the council uses rules and TF-IDF only.
 - Press `g` in the app for a step-by-step demo guide.

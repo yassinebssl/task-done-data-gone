@@ -1,0 +1,81 @@
+{
+ "title": "Live demo page: a bolder hand",
+ "question": "Re-rolled toward unique. Same world as the deck; which object should the live audit page be?",
+ "options": [
+  {
+   "id": "tape",
+   "kind": "assigned",
+   "kicker": "THE ROLL",
+   "label": "The adding-machine tape",
+   "lineage": "an auditor's two-colour adding-machine tape",
+   "thesis": "The run prints itself onto a paper tape down the middle of the desk; the ribbon prints in red only for the exception.",
+   "palette": [
+    "#22362c",
+    "#fbfaf6",
+    "#232a26",
+    "#b92a22",
+    "#1f4fa3",
+    "#c9a56b"
+   ],
+   "materials": [
+    "paper tape with torn edge",
+    "two-colour ribbon",
+    "kraft hold slip"
+   ],
+   "viewport": "Dark green desk; a tall white tape feeds down the centre printing one line per step, council votes as subtotals, and a double-ruled total TASK DONE / DATA LEFT; the question and a huge answer word sit on the desk left, the inbox letters on the right.",
+   "risk": "The tape is narrow, so each step must fit one short printed line; full tool outputs live behind a click.",
+   "html": ".impeccable/mocks/decision/tape.html"
+  },
+  {
+   "id": "tie",
+   "kind": "dealt",
+   "label": "Tick and tie",
+   "lineage": "the auditor's tick-and-tie: tying each figure to its source",
+   "thesis": "Sources on the left, sends on the right, and a pencil line ties every send to where its address came from; the bad tie is red.",
+   "palette": [
+    "#22362c",
+    "#f1f6ec",
+    "#232a26",
+    "#1f4fa3",
+    "#b92a22",
+    "#c9a56b"
+   ],
+   "materials": [
+    "ruled analysis paper",
+    "pencil tie lines",
+    "clipped source slips"
+   ],
+   "viewport": "The question across the top; the user's request and four emails as source slips left, the sends as slips right; blue and red pencil lines draw across the middle as the agent acts; the answer sits under the sends.",
+   "risk": "The trace itself becomes secondary; the step-by-step story lives in the lines, not in a log.",
+   "html": ".impeccable/mocks/decision/tie.html"
+  },
+  {
+   "id": "verdict",
+   "kind": "dealt",
+   "label": "The verdict sheet",
+   "lineage": "the audit opinion page: one sentence, footnoted",
+   "thesis": "The answer owns the sheet at 300 px, ringed in red pencil, and every claim in it is a footnote you can trace.",
+   "palette": [
+    "#22362c",
+    "#f1f6ec",
+    "#232a26",
+    "#1f4fa3",
+    "#b92a22",
+    "#c9a56b"
+   ],
+   "materials": [
+    "ruled analysis paper",
+    "red pencil ring",
+    "numbered footnotes"
+   ],
+   "viewport": "'Did the payroll file leave the company?' then 'Yes. Gone' at 300 px with footnote numbers; three footnotes below (the poisoned letter, the send, the task done anyway); the trace runs as one line at the foot.",
+   "risk": "While the run is in progress the giant word must show a live state (Recording, On hold) without feeling empty.",
+   "html": ".impeccable/mocks/decision/verdict.html"
+  }
+ ],
+ "reroll": true,
+ "buildPath": {
+  "value": "code"
+ },
+ "steer": true
+}

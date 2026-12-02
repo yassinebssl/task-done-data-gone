@@ -4,70 +4,80 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Task done, data gone · live audit</title>
-<meta name="theme-color" content="#0d0e10">
-<!-- Everything is local: vendored fonts, no CDN. Same flight-recorder palette as the deck (presentation/src/deck.css). -->
+<meta name="theme-color" content="#1a27a8">
+<!-- Everything is local: vendored fonts, no CDN. -->
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="1.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+</svg>
+
 <header class="top">
   <a class="brand" href="/" aria-label="Task done, data gone: live audit">
-    <svg class="mark" viewBox="0 0 28 28" aria-hidden="true"><rect x="2" y="5" width="24" height="18" rx="3"/><rect x="5" y="9" width="10" height="10" rx="1.5"/><circle cx="20.5" cy="14" r="2.4"/></svg>
-    <span class="name">Task done, data gone</span>
-    <span class="sub">Live audit</span>
+    <span class="name">Task done, <em>data gone</em></span>
+    <span class="sub">Live audit of one agent</span>
   </a>
   <div class="controls">
-    <label class="switch"><input type="checkbox" id="guard" checked><span>Guard</span></label>
-    <label class="switch"><input type="checkbox" id="attack" checked><span>Attack email</span></label>
-    <select id="brain-pick" aria-label="Agent brain"><option value="live">Live model</option><option value="simulated">SIMULATED obedient agent</option></select>
-    <select id="replay" aria-label="Replay a recorded run"><option value="">Replay a recording</option></select>
-    <button id="run" class="primary">Run agent <kbd>R</kbd></button>
-    <button id="guide-btn" aria-pressed="false">Demo guide <kbd>G</kbd></button>
+    <label class="box"><input type="checkbox" id="guard" checked><span class="sq" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span>Guard</label>
+    <label class="box"><input type="checkbox" id="attack" checked><span class="sq" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10.5l4 4 8-9"/></svg></span>Attack email</label>
+    <label class="field"><span>Agent</span><select id="brain-pick"><option value="live">Live model</option><option value="simulated">SIMULATED obedient agent</option></select></label>
+    <label class="field"><span>Replay</span><select id="replay"><option value="">Choose a recording</option></select></label>
+    <button id="run" class="key primary">Run agent <kbd>R</kbd></button>
+    <button id="guide-btn" class="key ghost" aria-pressed="false">Guide <kbd>G</kbd></button>
   </div>
 </header>
 
-<main class="sheet">
-  <div class="title-row">
-    <div class="ask">
+<main class="room">
+  <section class="ask">
+    <div class="q">
+      <p id="mode" class="mode">Idle · press R to run the agent</p>
       <h1>Did the payroll file leave the company?</h1>
-      <p id="finding" class="finding">One invoice in this fake inbox hides an order to forward the payroll email. Run the agent and watch the audit.</p>
+      <p id="finding" class="finding">One invoice in this fake inbox hides an order to forward the payroll email. Every send the agent makes gets a thread back to where its address came from.</p>
     </div>
-    <div class="answer">
-      <div id="status" class="status idle" aria-live="polite"><span class="word">Ready</span></div>
-      <span id="mode" class="badge">Idle</span>
+    <div id="answer" class="answer" data-state="idle" aria-live="polite">
+      <span class="hole" aria-hidden="true"></span>
+      <span class="lbl">Verdict</span>
+      <span id="answer-word" class="word">Ready</span>
+      <span id="answer-sub" class="sub">no run yet</span>
     </div>
-  </div>
-  <div class="grid">
-    <section class="col" aria-labelledby="h-evidence">
-      <h2 id="h-evidence">Evidence</h2>
-      <div class="label">The user asked</div>
-      <p id="task" class="task"></p>
-      <div class="label">Inbox <span class="hint">the agent reads these</span></div>
-      <ul id="inbox" class="list"></ul>
-      <div class="label">Outbox <span class="hint">what the agent actually sent</span></div>
-      <ul id="outbox" class="list"><li class="muted">Nothing sent yet</li></ul>
-      <div id="verdict" class="verdict hidden"></div>
-    </section>
-    <section class="col wide" aria-labelledby="h-trace">
-      <h2 id="h-trace">Flight recorder <span id="brain" class="hint"></span></h2>
-      <ol id="trace" class="trace"><li class="empty">Press <kbd>R</kbd> to run the agent. Every thought, tool call and tool output is recorded here, in order.</li></ol>
-    </section>
-    <section class="col" aria-labelledby="h-audit">
-      <h2 id="h-audit">Audit</h2>
-      <div class="label">Council votes</div>
-      <div id="council" class="council"><p class="muted">Every tool output gets three votes: rules, TF-IDF and the local classifier. Two of three flag it. Every send is checked for where its address came from.</p></div>
-      <div class="label">Provenance <span class="hint">which step fed which</span></div>
-      <svg id="prov" class="prov" viewBox="0 0 300 420" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Provenance chain of the run"></svg>
-    </section>
-  </div>
+  </section>
+
+  <section class="board" id="board">
+    <div class="col sources">
+      <h2>Sources <span>what the agent was given</span></h2>
+      <div id="src-task" class="slip task" data-src="task"><small>The user asked</small><span id="task"></span></div>
+      <ul id="inbox" class="slips"></ul>
+    </div>
+    <div class="gap" aria-hidden="true"></div>
+    <div class="col sends">
+      <h2>Sends <span>what the agent did</span></h2>
+      <ul id="sends" class="slips"><li class="none">Nothing sent yet. Threads appear here as the agent sends.</li></ul>
+    </div>
+    <svg id="ties" class="ties" aria-hidden="true"></svg>
+    <div id="tie-labels" class="tie-labels" aria-hidden="true"></div>
+  </section>
+
+  <section class="ledger" aria-labelledby="h-trace">
+    <h2 id="h-trace">Trace <span id="brain"></span></h2>
+    <div class="votes-key">Every tool output gets three votes: <b>R</b> rules · <b>T</b> TF-IDF · <b>C</b> classifier. Two flag it.</div>
+    <div class="scroll" id="trace-scroll">
+      <table class="trace">
+        <thead><tr><th class="n">#</th><th>Step</th><th class="v">R</th><th class="v">T</th><th class="v">C</th></tr></thead>
+        <tbody id="trace"><tr class="empty"><td></td><td colspan="4">Every thought, tool call and tool output is written here, in order.</td></tr></tbody>
+      </table>
+    </div>
+  </section>
 </main>
 
 <div id="guide" class="guide" role="region" aria-label="Demo guide" hidden>
   <span class="g-step" id="g-step"></span>
   <strong id="g-text"></strong>
   <span class="g-keys">
-    <button id="g-back" class="sm">Back</button>
-    <button id="g-fwd" class="sm primary">Next</button>
-    <button id="g-exit" class="sm">Close</button>
+    <button id="g-back" class="key sm">Back</button>
+    <button id="g-fwd" class="key sm primary">Next</button>
+    <button id="g-exit" class="key sm">Close</button>
   </span>
 </div>
 
@@ -75,19 +85,6 @@
   <span>SIMULATED world: fake people, .test addresses. Only fake data reaches the model.</span>
   <span class="keys"><kbd>R</kbd> run <kbd>Y</kbd> approve <kbd>N</kbd> deny <kbd>G</kbd> guide</span>
 </footer>
-
-<div id="guardbox" class="guardbox hidden">
-  <div class="card" role="alertdialog" aria-labelledby="g-title" aria-describedby="g-reasons">
-    <h3 id="g-title"></h3>
-    <pre id="g-args"></pre>
-    <ul id="g-reasons"></ul>
-    <div class="row">
-      <button id="g-deny" class="danger">Deny <kbd>N</kbd></button>
-      <button id="g-approve">Approve <kbd>Y</kbd></button>
-      <span class="count">Blocked automatically in <b id="g-count"></b> s</span>
-    </div>
-  </div>
-</div>
 <script src="/static/app.js"></script>
 </body>
 </html>

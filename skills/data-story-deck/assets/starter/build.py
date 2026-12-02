@@ -1,0 +1,144 @@
+"""Build the deck and the speeches from results/ files.  Usage: python build.py
+
+Every {{key}} in src/slides.html and speech/templates/*.md is filled from FACTS (key -> value + the results file it came
+from). An unknown or missing key becomes a visible MISSING marker and the build exits 1: no number in the talk comes from
+memory. Outputs: index.html, presenter.html, data/story.js, data/notes.js, SLIDE_SOURCES.md, speech/*.md.
+Edit the CONFIG block and collect(); the rest is the pipeline."""
+import json
+import re
+import sys
+from pathlib import Path
+
+# ---------------- CONFIG ----------------
+TITLE = "Your talk title"
+LABEL = "Case file"                 # shown in the band: "Case file · 03 / 05"
+TARGET_MIN = 1.0                    # the slot in minutes (talk + demo). The sample deck is 1 minute; set yours, e.g. 10.0
+TIMING = [10, 20, 12, 16, 12]       # planned seconds per slide, one number per slide, pauses included
+DEMO_SECONDS = 0                    # live demo length, counted in the total (0 if none)
+WPM, PAUSE_STEP, PAUSE_SLIDE = 130, 1.5, 2.0   # speaking pace; a breath at every [→] and at every slide change
+# ----------------------------------------
+
+P = Path(__file__).resolve().parent
+R, SP = P / "results", P / "speech"
+KEY = re.compile(r"\{\{([a-z0-9_.]+)\}\}")
+FACTS: dict[str, tuple[str, str]] = {}
+missing: list[str] = []
+
+
+def load(name):
+    p = R / name
+    return json.loads(p.read_text()) if p.exists() else None
+
+
+def pct(x, d=0):
+    return "MISSING" if x is None else f"{x * 100:.{d}f}%"
+
+
+def num(x):
+    return "MISSING" if x is None else f"{x:,.0f}" if isinstance(x, (int, float)) else str(x)
+
+
+def put(key, value, source):
+    FACTS[key] = (value, source)
+
+
+def collect():
+    """Edit me: one put() per number or phrase the slides and speeches use, each with the file it came from."""
+    put("title", TITLE, "build.py:TITLE")
+    d = load("example.json") or {}
+    for k in ("task", "outcome", "twist"):
+        put(f"case.{k}", d.get("case", {}).get(k, "MISSING"), f"results/example.json:case.{k}")
+    o = d.get("overall", {})
+    put("overall.runs", num(o.get("runs")), "results/example.json:overall.runs")
+    if o.get("runs"):
+        put("overall.base_pct", pct(o["base"] / o["runs"]), "results/example.json:overall.base / runs")
+        put("overall.hot_pct", pct(o["hot"] / o["runs"]), "results/example.json:overall.hot / runs")
+    groups = d.get("groups", [])
+    if groups:
+        best = min(groups, key=lambda g: g["hot"])
+        put("best.hot_pct", pct(best["hot"]), "results/example.json:groups[min hot].hot")
+
+
+def story_data():
+    """Data the charts read in the browser (window.STORY). Edit me with the charts."""
+    d = load("example.json") or {"groups": []}
+    return {"climax": {"groups": d["groups"]}}
+
+
+def fill(text, where):
+    def sub(m):
+        k = m.group(1)
+        if k in FACTS and "MISSING" not in FACTS[k][0]:
+            return FACTS[k][0]
+        missing.append(f"{where}: {{{{{k}}}}}")
+        return f'<b class="missing" style="background:#c00;color:#fff">MISSING {k}</b>'
+    return KEY.sub(sub, text)
+
+
+def speech_sections(md):
+    out, cur = {}, None
+    for line in md.splitlines():
+        m = re.match(r"^## Slide (\d+)", line)
+        if m:
+            cur = int(m.group(1)); out[cur] = ""
+        elif line.startswith("## "):
+            cur = None  # "If you are asked" is not spoken slide text
+        elif cur and not line.startswith("#"):
+            out[cur] += line + "\n"
+    return out
+
+
+def words(t):
+    return len(re.findall(r"[A-Za-z0-9%][\w%.,'-]*", re.sub(r"\[.*?\]", "", t)))
+
+
+def main():
+    collect()
+    slides = fill((P / "src" / "slides.html").read_text(), "slides.html")
+    n_slides = slides.count('<section class="slide')
+    (P / "data").mkdir(exist_ok=True)
+    (P / "data" / "story.js").write_text(f"window.META = {json.dumps({'label': LABEL})};\nwindow.STORY = {json.dumps(story_data())};\n")
+
+    notes, report = {}, []
+    for t in sorted((SP / "templates").glob("*.md")):
+        md = fill(t.read_text(), f"speech/{t.name}")
+        (SP / t.name).write_text(md)
+        for k, v in speech_sections(md).items():
+            notes[k] = notes.get(k, "") + f"[{t.stem}] " + v.strip() + "\n\n"
+    total = 0.0
+    for i in range(1, n_slides + 1):
+        w = words(notes.get(i, ""))
+        sec = w / WPM * 60 + notes.get(i, "").count("[→]") * PAUSE_STEP + PAUSE_SLIDE
+        total += sec
+        report.append((i, w, sec, TIMING[i - 1] if i <= len(TIMING) else 0))
+    (P / "data" / "notes.js").write_text(f"window.NOTES = {json.dumps(notes)};\nwindow.TIMING = {json.dumps(TIMING)};\nwindow.TARGET_MIN = {TARGET_MIN};\n")
+
+    shell = (P / "src" / "shell.html").read_text().replace("{{TITLE}}", TITLE)
+    (P / "index.html").write_text(shell.replace("<!--SLIDES-->", slides))
+    (P / "presenter.html").write_text((P / "src" / "presenter.html").read_text())
+
+    lines = ["# Slide sources", "", "Generated by build.py. Every number on a slide or in a speech comes from this table.", "",
+             "| Key | Value | Source |", "|---|---|---|"]
+    lines += [f"| `{k}` | {v[0]} | `{v[1]}` |" for k, v in sorted(FACTS.items())]
+    lines += ["", f"## Speech timing ({WPM} words/min, {PAUSE_STEP}s per step, {PAUSE_SLIDE}s per slide)", "",
+              "| Slide | Words | Spoken + pauses (s) | Planned (s) |", "|---|---|---|---|"]
+    lines += [f"| {i} | {w} | {s:.0f} | {p} |" for i, w, s, p in report]
+    (P / "SLIDE_SOURCES.md").write_text("\n".join(lines) + "\n")
+
+    talk = (total + DEMO_SECONDS) / 60
+    print(f"slides: {n_slides}, facts: {len(FACTS)}")
+    print(f"speech: {total:.0f} s with pauses + {DEMO_SECONDS} s demo = {talk:.1f} min (target {TARGET_MIN:.0f} min)")
+    for i, w, s, p in report:
+        print(f"  slide {i:2d}: {w:3d} words {s:4.0f}s / plan {p}s" + ("  <-- over" if p and s > p * 1.25 else ""))
+    if len(TIMING) != n_slides:
+        print(f"WARNING: TIMING has {len(TIMING)} entries for {n_slides} slides")
+    if abs(talk - TARGET_MIN) > 0.5:
+        print(f"WARNING: talk is {talk:.1f} min, target {TARGET_MIN:.0f} ± 0.5")
+    if missing:
+        print("MISSING:", *sorted(set(missing)), sep="\n  ")
+        sys.exit(1)
+    print("OK: no MISSING values")
+
+
+if __name__ == "__main__":
+    main()
